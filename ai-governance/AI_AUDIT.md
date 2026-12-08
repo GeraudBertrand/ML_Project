@@ -79,6 +79,14 @@ X_train, X_val, X_test = to_categorical(X_train), to_categorical(X_val), to_cate
 - **Before:** `X[list(CAT)] = X[list(CAT)].astype(object).fillna("missing").astype(str)`
 - **After:** TODO, not fixed yet. Decide whether to remove these records or the missing indicator, then compare the "unhurt" scores.
 
-## Case 7 and more: TODO
+## Case 7: observation text attributed a share to the wrong group
+
+- **AI generated?** Yes. Claude, observation cells of the notebook.
+- **Caught by:** Claude, rereading the text before the commit on 2026-12-08, then checked against training years. TODO: member who verified it.
+- **Flaw:** the sentence gave 2.8 % killed to left and right curves. It is the share on straight roads (2.8 %); left and right curves are at 5.9 % and 7.8 %.
+- **Before:** "Curves are more severe than straight sections (5.9 to 7.8 % killed against 2.8 % for left and right curves)."
+- **After:** "Curves are more severe than straight sections (5.9 to 7.8 % killed in left and right curves, against 2.8 % on straight roads)."
+
+## Case 8 and more: TODO
 
 Each member should have at least one case of their own. Note it when it happens: prompt, wrong output, how it was detected, fixed version.
