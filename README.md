@@ -9,3 +9,5 @@ Team members: when your AI tool cannot read the repository, attach that file at 
 ## Dataset
 French road accident database (BAAC, ONISR), years 2019–2025, Licence Ouverte 2.0:
 https://www.data.gouv.fr/datasets/bases-de-donnees-annuelles-des-accidents-corporels-de-la-circulation-routiere-annees-de-2005-a-2025
+
+The table used by the notebook (one row per rider) is included: `data/processed/riders_2019_2025.csv`.

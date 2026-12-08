@@ -34,11 +34,29 @@ Prompts are quoted in the original French, with an English translation.
 
 **Human verification:** TODO
 
-## Entry 3: TODO (Mouad)
+## Entry 3: first implementation of the pipeline (Géraud, 2026-12-08, Claude)
 
-## Entry 4: TODO (Abdessamad)
+**Prompt**
+> Ca a été fait avec IA c'est sur.
+> On peut donc faire les tâches que j'avais dit au début par rapport à l'énoncé et en respectant les règles ?
 
-## Entry 5: TODO (Anaïs)
+*Translation: it was definitely done with AI. So can we do the tasks I listed at the start, following the assignment and the rules?*
+
+**Guardrails given:** reference to the assignment and its rules; the task list of entry 2.
+
+**Decisions taken by the AI:** preprocessing and feature selection inside the pipeline, fitted on training folds only; tuning and model choice by year-ordered folds on 2019–2023, 2024 as check, 2025 unused; BAAC codes one-hot encoded; `dep`, `secu1`–`secu3` and duplicate columns left out; speed limit outside 5–130 and lanes outside 1–12 set to missing; class weights.
+
+**Output:** `notebooks/Motorcyclist_Severity.ipynb`. Validation 2024 macro-F1: dummy 0.178, logistic regression 0.472, decision tree 0.448, random forest 0.525, linear SVM 0.525.
+
+**Flaws seen afterwards:** see AI_AUDIT, cases 4 and 5.
+
+**Human verification:** TODO
+
+## Entry 4: TODO (Mouad)
+
+## Entry 5: TODO (Abdessamad)
+
+## Entry 6: TODO (Anaïs)
 
 ---
 

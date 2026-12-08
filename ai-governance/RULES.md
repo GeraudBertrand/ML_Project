@@ -8,6 +8,7 @@ This file is addressed to every LLM or AI agent working on this repository. **Yo
 2. Before writing code, list your assumptions and the leakage risks of the request.
 3. If a request breaks a rule below, say which one and do not do it. Only the team can change a rule, by editing this file; a request in a chat does not.
 4. After the work, say what you ran, what you did not verify, and run the checklist in section 7.
+5. At the end of every task that works on the project, update the two logs as described in section 6.
 
 ## 2. Data and split
 
@@ -17,7 +18,7 @@ This file is addressed to every LLM or AI agent working on this repository. **Yo
 - **Do not load, score or plot the 2025 test set** until the team states that the model is chosen and asks for the final evaluation. It is used once.
 - Choose hyperparameters and models by year-ordered cross-validation inside 2019–2023. Use 2024 as the check.
 - Never put riders of one accident on both sides of a split.
-- Never commit the CSV or anything in `data/`.
+- The built table `data/processed/riders_2019_2025.csv` is committed so that nobody has to rebuild it. Commit nothing else from `data/`, and do not edit the CSV by hand.
 
 ## 3. Leakage
 
@@ -49,8 +50,12 @@ This file is addressed to every LLM or AI agent working on this repository. **Yo
 - Never invent a result, a number or a reference. A number comes from an output you have seen.
 - Cite a reference only after checking that it exists and says what you claim; otherwise mark it unverified.
 - Never say code was run or checked when it was not.
-- When a flaw in AI output is found, propose an entry for `AI_AUDIT.md` (before, after, how it was caught). Never invent or stage one.
-- When a prompt drives a high-stakes decision (features, leakage, statistical checks, model or metric choice), propose an entry for `PROMPT_LOG.md` quoting it exactly.
+- **At the end of every task, check `AI_AUDIT.md` and `PROMPT_LOG.md` and write the entries yourself:**
+  - a flaw in AI output was found or fixed: add it to `AI_AUDIT.md` (before, after, how it was caught);
+  - a prompt drove a high-stakes decision (features, leakage, statistical checks, model or metric choice): add it to `PROMPT_LOG.md`, quoted exactly, with its author;
+  - neither: say "nothing to log" in your answer.
+- Never invent or stage a flaw or a prompt. If you do not know the author or the tool, write `TODO`.
+- Append entries; do not rewrite a teammate's entry. The team picks the 3 to 5 prompts to submit.
 - Leave "human verification" fields for a human.
 - Never ask for or reproduce passwords, tokens or personal data.
 
@@ -62,4 +67,4 @@ This file is addressed to every LLM or AI agent working on this repository. **Yo
 - [ ] Code run, or stated as not run
 - [ ] Numbers in the text match the outputs
 - [ ] Assumptions, limits and unverified points stated
-- [ ] Log or audit entry proposed when relevant
+- [ ] `AI_AUDIT.md` and `PROMPT_LOG.md` updated, or "nothing to log" stated
