@@ -45,10 +45,9 @@ Tested with Python 3.13. From the repository root:
 
 ```bash
 pip install -r requirements.txt
-mkdir -p data/raw
 ```
 
-The second command is needed before the first run: the maps download the department outlines into `data/raw/`, so an internet connection is needed too. Then open the notebook in VS Code or Jupyter and run all cells. A full run takes about 35 minutes, most of it the random forest.
+The first run needs an internet connection: the maps download the department outlines into `data/raw/`. Then open the notebook in VS Code or Jupyter and run all cells. A full run takes about 35 minutes, most of it the random forest.
 
 ## Current results (validation 2024)
 

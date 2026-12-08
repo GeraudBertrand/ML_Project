@@ -87,6 +87,14 @@ X_train, X_val, X_test = to_categorical(X_train), to_categorical(X_val), to_cate
 - **Before:** "Curves are more severe than straight sections (5.9 to 7.8 % killed against 2.8 % for left and right curves)."
 - **After:** "Curves are more severe than straight sections (5.9 to 7.8 % killed in left and right curves, against 2.8 % on straight roads)."
 
-## Case 8 and more: TODO
+## Case 8: maps failed on a fresh clone
+
+- **AI generated?** TODO: origin of the map cell.
+- **Caught by:** Claude on 2026-12-08, reading the code while writing the README. TODO: member who verified it.
+- **Flaw:** the map cell downloads into `data/raw/`, a folder that only the build cell creates. The build is skipped when the CSV exists, so the download has no folder to write to.
+- **Before:** `if not GEOJSON.exists():` with no folder creation.
+- **After:** `GEOJSON.parent.mkdir(parents=True, exist_ok=True)` added before it, tested in an empty folder with the download simulated.
+
+## Case 9 and more: TODO
 
 Each member should have at least one case of their own. Note it when it happens: prompt, wrong output, how it was detected, fixed version.
