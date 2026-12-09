@@ -52,10 +52,8 @@ This file is addressed to every LLM or AI agent working on this repository. **Yo
 - Never say code was run or checked when it was not.
 - **At the end of every task, check `AI_AUDIT.md` and `PROMPT_LOG.md` and write the entries yourself:**
   - a flaw in AI output was found or fixed: add it to `AI_AUDIT.md` (before, after, how it was caught);
-  - a prompt drove a high-stakes decision (features, leakage, statistical checks, model or metric choice): add it to `PROMPT_LOG.md`, quoted exactly, with its author;
+  - a prompt drove a high-stakes decision (features, leakage, statistical checks, model or metric choice): add it to `PROMPT_LOG.md`, with its author;
   - neither: say "nothing to log" in your answer.
-- Never invent or stage a flaw or a prompt. If you do not know the author or the tool, write `TODO`.
-- Append entries; do not rewrite a teammate's entry. The team picks the 3 to 5 prompts to submit.
 - Leave "human verification" fields for a human.
 - Never ask for or reproduce passwords, tokens or personal data.
 
