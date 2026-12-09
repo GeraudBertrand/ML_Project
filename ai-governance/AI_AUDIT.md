@@ -37,8 +37,11 @@ Every case uses the same fields, in this order:
 | 12 | Text accuracy | the leakage fix did not reach the whole notebook | Partly fixed | entry 6 |
 | 13 | Model selection | random forest presented as the model to explain factors | Open | entry 10, entry 11 |
 | 14 | Governance | the AI explored the 2025 test labels | Open | entry 6, entry 8 |
+| 15 | Preprocessing | merges of the four BAAC tables without a check on duplicated keys | Fixed | entry 4 |
+| 16 | Preprocessing | raw severity codes not in severity order, reordering not documented | Fixed | entry 4 |
+| 17 | Reproducibility | crash on missing values (`cannot convert NA to integer`) | Fixed | entry 4 |
 
-Cases 15 and later: see the end of the file.
+Cases 18 and later: see the end of the file.
 
 ---
 
@@ -221,6 +224,57 @@ X_train, X_val, X_test = to_categorical(X_train), to_categorical(X_val), to_cate
 - **Effect:** no 2025 row is used in the notebook. Each decision (sex filter, cap on `n_vehicles`, removal of `n_roads`) is also supported by training-year figures, which are the ones quoted in cases 6, 9, 11 and 12. The test figures were shown to the team and should be treated as seen.
 - **Open points:** for the team, decide whether this affects the final evaluation on 2025. From now on the AI should work on training years, plus 2024 for the check.
 
-## Case 15 and more: TODO
+## Case 15: merges without a check on duplicated keys
+
+- **Category:** Preprocessing
+- **Status:** Fixed
+- **Origin:** AI generated. Claude, prompt in PROMPT_LOG entry 4 (`01_data_loading.ipynb`, 2026-11-23).
+- **Caught by:** Claude, while writing the explanation of the joins for the dataset section of the group notebook on 2026-12-08. TODO: member who verified it.
+- **Flaw:** three traps of the BAAC files make a join wrong without any error: pedestrians hit by a motorcycle are recorded as users of that motorcycle (`catu = 3`, 6,306 people); since 2023 `lieux` has several rows per accident (430,628 rows for 382,721 accidents); the ids are not written the same way every year (`Accident_Id` in 2022, non-breaking spaces in 2025). The first build handled the three, found by inspecting the files before writing it, but its merges did not check that the keys of the right-hand table were unique. A duplicated key in a new file would have copied riders silently.
+
+Before (`01_data_loading.ipynb`, 2026-11-23):
+
+```python
+riders = tabs["usagers"].merge(moto_veh, on=["Num_Acc", "id_vehicule", "num_veh", "year"], how="inner")
+df = (riders.merge(tabs["caract"].drop(columns=["year"]), on="Num_Acc", how="left")
+             .merge(lieux.drop(columns=["year"]), on="Num_Acc", how="left"))
+```
+
+After (cell 4 of `notebooks/Motorcyclist_Severity.ipynb`):
+
+```python
+df = usa.merge(moto, on=["Num_Acc", "id_vehicule", "num_veh", "year"], validate="many_to_one")   # step 1
+df = (df.merge(opp, on=["Num_Acc", "id_vehicule"], how="left", validate="many_to_one")           # step 2
+        .merge(car.drop(columns="year"), on="Num_Acc", how="left", validate="many_to_one")      # step 3
+        .merge(lie.drop(columns="year"), on="Num_Acc", how="left", validate="many_to_one"))     # step 4
+```
+
+- **Effect:** none on the data: 139,072 drivers and passengers before and after the joins, 127,730 riders in the final file. A duplicated key now raises an error instead of copying riders.
+
+## Case 16: raw severity codes not in severity order
+
+- **Category:** Preprocessing
+- **Status:** Fixed
+- **Origin:** AI generated. Claude, prompt in PROMPT_LOG entry 4.
+- **Caught by:** Claude, rereading the BAAC code list when Mouad chose the 4-class target on 2026-11-23. TODO: member who verified it.
+- **Flaw:** `grav` is coded 1 unhurt, 2 killed, 3 hospitalised, 4 slightly injured. The first target cell mapped it correctly, but its text called `severity_4` "ordered" without saying that `grav` is not, and stored numbers only. `grav` stays in the CSV, so anyone using it as a number (an ordinal metric, a rule such as `grav >= 3`) would put "killed" between "unhurt" and "hospitalised" without any error.
+- **Before** (`01_data_loading.ipynb`, first version): "We also keep an ordered 4-level version `severity_4` (0 = unhurt < 1 = slight < 2 = hospitalised < 3 = killed)." and `df["severity_4"] = df["grav"].map({1: 0, 4: 1, 3: 2, 2: 3})`, with no label.
+- **After:** the text states that the raw `grav` codes are not ordered and gives the mapping table; a readable `severity_label` column is stored next to `severity_4`.
+- **Effect:** none on the target values (same mapping). One label per value in the final file: 11,621 unhurt, 71,910 slight, 39,471 hospitalised, 4,728 killed.
+- **Open points:** `grav` is a forbidden feature (`RULES.md`, section 3); use `severity_4` only.
+
+## Case 17: crash on missing values (`cannot convert NA to integer`)
+
+- **Category:** Reproducibility
+- **Status:** Fixed
+- **Origin:** AI generated. Claude, prompt in PROMPT_LOG entry 4.
+- **Caught by:** running the whole notebook (`nbconvert --execute`) on 2026-11-23, before it was shared.
+- **Flaw:** the `-1` codes are turned into missing values, so `lum` and `agg` are nullable integers. The comparison gives NA for the missing rows and the cast to `int` fails: `ValueError: cannot convert NA to integer`.
+- **Before:** `"night (lum>=3)": df.groupby(df["lum"].ge(3).astype(int))["severe"].mean(),`
+- **After:** `"night (lum>=3)": df.groupby(df["lum"].ge(3).fillna(False).astype(int))["severe"].mean(),` (same for `agg`).
+- **Effect:** the notebook runs end to end. A missing value counts as "not night" in this descriptive table only; the models handle missing values with the imputer inside the pipeline.
+- **Open points:** the fix is in `01_data_loading.ipynb`, which is not in the repository; the repository notebook does not use this indicator.
+
+## Case 18 and more: TODO
 
 Each member should have at least one case of their own. Note it when it happens: prompt, wrong output, how it was detected, fixed version. Add a line to the overview table.

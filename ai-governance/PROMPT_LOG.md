@@ -19,7 +19,7 @@ A sturdy prompt has five parts: **Context** (data, split, target, cell), **Task*
 | 1 | Géraud | 2026-12-08 | R | Review of the Drive folder | none | 1 | Géraud |
 | 2 | Géraud | 2026-12-08 | M | Notebook structure, models to add | structure only | none | Géraud |
 | 3 | Géraud | 2026-12-08 | L, M | First implementation of the pipeline | refers to assignment and rules | 4, 5, 6 | Géraud |
-| 4 | Mouad | TODO | TODO | TODO | TODO | TODO | TODO |
+| 4 | Mouad | 2026-11-23 | L | Building the dataset from the four BAAC tables | none | 15, 16, 17 | TODO |
 | 5 | Abdessamad | TODO | TODO | TODO | TODO | TODO | TODO |
 | 6 | Anaïs | 2026-12-09 | L | Leakage warning of section 2.3 | none | 6, 14 | Anaïs |
 | 8 | Anaïs | 2026-12-09 | S | Extreme values | none | 10, 11, 14 | Anaïs |
@@ -27,8 +27,9 @@ A sturdy prompt has five parts: **Context** (data, split, target, cell), **Task*
 | 10 | Anaïs | 2026-12-09 | M | Model selection rule | none | 4, 13 | Anaïs |
 | 11 | Anaïs | 2026-12-09 | M | Is the random forest the most interpretable? | none | 13 | Anaïs |
 | 12 | Géraud | 2026-12-09 | M | Apply the tie rule in the code | none | 4 | TODO |
+| 13 | Mouad | 2026-12-08 | S | Interactive maps of the accidents | none | 8, 9 | TODO |
 
-All entries: tool Claude. There is no entry 7 (numbers kept so `AI_AUDIT.md` references stay valid). Entries 4 and 5 are reserved for Mouad and Abdessamad.
+All entries: tool Claude. There is no entry 7 (numbers kept so `AI_AUDIT.md` references stay valid). Entry 5 is reserved for Abdessamad.
 
 **Possible shortlist to submit (the team decides):** 3, 6, 8, 10, 11.
 
@@ -113,9 +114,37 @@ All entries: tool Claude. There is no entry 7 (numbers kept so `AI_AUDIT.md` ref
 *Why: "following the rules" without naming them; the AI had to guess which ones matter.*
 </details>
 
-## Entry 4: TODO (Mouad)
+## Entry 4: building the dataset from the four BAAC tables
 
-TODO: exact prompt, date, tool, guardrails, output, limits, human verification.
+**Mouad · 2026-11-23 · Claude · L**
+
+**Prompt used** (three messages in a row)
+> dit moi quelle fichiers csv on doit prendre sur ceux proposés
+>
+> Oui, le notebook
+>
+> on va faire les 4 classes
+
+*Translation: tell me which CSV files we should take among those offered. / Yes, the notebook (answer to the AI's offer to write it). / We will do the 4 classes.*
+
+| | |
+|---|---|
+| Guardrails given | none; the problem (severity of motorcyclists, BAAC data) had been framed earlier in the same chat |
+| Decisions taken by the AI | one row per rider: driver or passenger (`catu` 1 or 2) of a powered two-wheeler (`catv` 2, 30–34), metropolitan France; pedestrians hit by a motorcycle removed (6,306); one `lieux` row per accident (highest speed limit) plus `n_roads`; ids normalised (`Accident_Id` in 2022, non-breaking spaces in 2025); `grav` remapped to `severity_4`; train 2019–2023, validation 2024, test 2025 |
+| Output | `01_data_loading.ipynb` (downloads the 28 CSV files, joins them, writes `riders_2019_2025.csv`): 139,072 drivers and passengers before and after the joins, 127,730 riders in the final file. Its join code is now cell 4 of `notebooks/Motorcyclist_Severity.ipynb` |
+| Flaws seen afterwards | AUDIT cases 15, 16, 17 |
+| Limits | the merges did not check key uniqueness until 2026-12-08 (AUDIT case 15); `01_data_loading.ipynb` itself is not in the repository |
+| Human verification | TODO |
+
+<details><summary>Sturdier version (suggestion, never sent)</summary>
+
+> **Context:** BAAC 2019–2025 (data.gouv.fr), four tables per year: `caract`, `lieux`, `vehicules`, `usagers`. Target `grav`.
+> **Task:** a notebook that builds one row per rider: driver or passenger (`catu` 1 or 2) of a powered two-wheeler (`catv` 2, 30–34), metropolitan France.
+> **Constraints:** start from `usagers` and join the other tables with `validate="many_to_one"`; `lieux` has several rows per accident since 2023; the id columns are not written the same way every year; `grav` codes are not in severity order (1 unhurt, 2 killed, 3 hospitalised, 4 slight).
+> **After:** print the number of rows after each step, so that no row is lost or duplicated.
+
+*Why: no definition of a row and no expected counts; a merge that duplicates or drops rows runs without any error.*
+</details>
 
 ## Entry 5: TODO (Abdessamad)
 
@@ -259,6 +288,36 @@ TODO: exact prompt, date, tool, guardrails, output, limits, human verification.
 | Output | cell 5.5 of the notebook changed, typos of the 5.1 observation fixed (AUDIT case 4) |
 | Limits | notebook not re-run, so saved outputs and the 5.5 texts are stale; logic checked only with made-up scores |
 | Human verification | TODO |
+
+## Entry 13: interactive maps of the accidents
+
+**Mouad · 2026-12-08 · Claude · S**
+
+**Prompt used** (two messages)
+> pour le 2eme prompt c'est sur quelque chose qu'on a pas encore faire sur l'analyse  des data en carte faire des carte de la france pour analyser les accidents, fait le prompt et fait le dans le notebooj
+>
+> non c'est pas les heatmaps que je veux c'est les maps interactives que je voulais je veux que les maps qu'on a deja soient interactives
+
+*Translation: the second prompt is about something we have not done yet, analysing the data on maps: make maps of France to analyse the accidents; write the prompt and do it in the notebook. / No, I do not want heatmaps, I wanted interactive maps: I want the maps we already have to be interactive.*
+
+| | |
+|---|---|
+| Guardrails given | none |
+| Decisions taken by the AI | training years only (2019–2023); one map of every rider coloured by severity, filterable by class; one map by department of the share hospitalised or killed, with 95 % Wilson intervals on hover; comparison inside and outside built-up areas (`agg`); the department is not added as a one-hot feature |
+| Output | section 0.2 of `Motorcyclist_Severity_Dataset_Baseline.ipynb` (group Drive), later merged into `notebooks/Motorcyclist_Severity.ipynb`. 25.5 % hospitalised or killed inside built-up areas against 53.0 % outside; from 6.4 % in Paris to 79.5 % in Dordogne (training years, before the sex filter of AUDIT case 6) |
+| Flaws seen afterwards | AUDIT case 9 (a sentence of "What the maps show" written by the AI does not match the data), case 8 (map outlines download on a fresh clone) |
+| Limits | the first answer also made a killed-only map and heatmaps that were not asked for; both were removed at Mouad's request. Part of the gap between departments may come from how accidents are recorded, which the data cannot show |
+| Human verification | TODO |
+
+<details><summary>Sturdier version (suggestion, never sent)</summary>
+
+> **Context:** `riders_2019_2025.csv`, target `severity_4`, train 2019–2023, validation 2024, test 2025.
+> **Task:** interactive maps (plotly) of motorcyclist accidents in metropolitan France: one map with every rider coloured by severity, which can be zoomed and filtered by class; one map by department of the share hospitalised or killed, with the numbers on hover.
+> **Constraints:** training years only, 2024 and 2025 not loaded; 95 % confidence intervals, because some departments have few riders; compare inside and outside built-up areas (`agg`).
+> **After:** check each figure written in the text against the output of the map cell.
+
+*Why: "maps to analyse the accidents" does not say which years, which rate, or how to show that a small department is less reliable.*
+</details>
 
 ---
 
