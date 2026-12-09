@@ -19,7 +19,7 @@ Prompts are quoted in the original French, with an English translation.
 
 **Limits:** nothing was re-run; only about the first 5,000 lines of the CSV were visible.
 
-**Human verification:** TODO
+**Human verification:** Géraud
 
 ## Entry 2: notebook restructuring (Géraud, 2026-12-08, Claude)
 
@@ -32,7 +32,7 @@ Prompts are quoted in the original French, with an English translation.
 
 **Output:** proposal only, no code yet. The AI suggested a linear SVM (a kernel SVM is slow on about 94,000 training rows), Spearman for numeric variables and Cramér's V for categorical ones, tuning on 2019–2023 with year-ordered folds, and 2025 left untouched.
 
-**Human verification:** TODO
+**Human verification:** Géraud
 
 ## Entry 3: first implementation of the pipeline (Géraud, 2026-12-08, Claude)
 
@@ -50,13 +50,84 @@ Prompts are quoted in the original French, with an English translation.
 
 **Flaws seen afterwards:** see AI_AUDIT, cases 4 and 5.
 
-**Human verification:** TODO
+**Human verification:** Géraud
 
 ## Entry 4: TODO (Mouad)
 
 ## Entry 5: TODO (Abdessamad)
 
-## Entry 6: TODO (Anaïs)
+## Entry 6: leakage warning of section 2.3 (Anaïs author, 2026-12-09, Claude)
+
+**Prompt**
+> there is a data leakage warning at the end of the 2.3 part, is it to take into account ?
+
+**Guardrails given:** none; the notebook was attached.
+
+**Output:** the AI recomputed the figures of the warning from the CSV (659 training riders with no recorded sex, all unhurt; missing trip purpose 87 %; missing age 85 %) and advised removing the riders with no recorded sex before the split, then re-checking trip purpose and age. The team applied `df = df[df["sexe"].notna()]` (AI_AUDIT, case 6).
+
+**Limits:** figures computed outside the notebook. The AI also looked at validation and test years (AI_AUDIT, case 14).
+
+**Human verification:** Anaïs
+
+## Entry 8: extreme values (Anaïs author, 2026-12-09, Claude)
+
+**Prompt**
+> fais la vérification pour les valeurs étonnantes et vérifie également que les valeurs extrêmes sont correctement gérées dans le notebook
+
+*Translation: check the surprising values and also check that extreme values are correctly handled in the notebook.*
+
+**Guardrails given:** none.
+
+**Output:** `nbv = 12` concerns 40 riders (36 accidents), mostly motorways in Île-de-France; 11 riders are doubtful (municipal or departmental roads at 50 km/h or less) and could not be confirmed with the data. The rules on `vma` and `nbv` are correct; `n_vehicles` (maximum 11) had no treatment; the "robust to outliers" sentence about the standardisation is wrong (AI_AUDIT, cases 10 and 11).
+
+**Limits:** checked on the whole CSV, including 2025 rows (AI_AUDIT, case 14). Nothing was re-run in the notebook by the AI.
+
+**Human verification:** Anaïs
+
+## Entry 9: check of a statement of the map analysis (Anaïs author, 2026-12-09, Claude)
+
+**Prompt**
+> verify the data of the first item in "What the maps show"
+
+**Guardrails given:** none.
+
+**Output:** the figures of the item match the CSV except "two riders out of three" (69.1 %); the list of cities is only partly supported (AI_AUDIT, case 9).
+
+**Limits:** department counts only, no commune level. Not fixed in the notebook yet.
+
+**Human verification:** Anaïs
+
+## Entry 10: model selection rule (Anaïs author, 2026-12-09, Claude)
+
+**Prompt**
+> nous faisons le choix du modele en fonction de sa capacité à correctement identifier chaque accident (on ne cherche pas les accidents les plus graves en particulier) et sa capacité à identifier des facteurs d'accident
+
+*Translation: we choose the model on its ability to identify each accident correctly (we are not looking for the most severe accidents in particular) and on its ability to identify accident factors.*
+
+**Guardrails given:** none.
+
+**Decisions taken by the AI:** macro-F1 already fits the first criterion, so the tuning (`scoring="f1_macro"`) is kept and nothing has to be retrained; recall on killed riders stays a reported figure, not a selection criterion; permutation importance on the model ranked first answers the second criterion; on a tie, keep the most interpretable model.
+
+**Output:** the team wrote the rule in the notebook and added the permutation importance cell (top variables: `opp_group`, `obsm`, `agg`, from a screenshot of the output on validation 2024).
+
+**Limits:** the code that picks the best model is unchanged, so the tie rule is not applied (AI_AUDIT, case 4). The README still says that recall on killed riders matters (case 4 of its known issues).
+
+**Human verification:** Anaïs
+
+## Entry 11: is the random forest the most interpretable? (Anaïs author, 2026-12-09, Claude)
+
+**Prompt**
+> est-ce que random forest est le plus interprétable ?
+
+*Translation: is the random forest the most interpretable?*
+
+**Guardrails given:** none.
+
+**Output:** no. The decision tree and the linear models (logistic regression, linear SVM) are more readable; permutation importance can be applied to any model; on a tie the linear SVM should be kept, with logistic regression as a check (AI_AUDIT, case 13).
+
+**Limits:** general knowledge about the models, no project output; the tie margin (one standard deviation of the cross-validation scores) was not computed.
+
+**Human verification:** Anaïs
 
 ---
 
