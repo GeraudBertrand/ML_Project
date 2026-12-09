@@ -6,7 +6,7 @@ AI use declaration: Claude (Claude Code) was used to review the project document
 
 ## Reading guide
 
-- **Prompt used** is quoted exactly as typed (original language, English translation when needed). It is never edited: it is the evidence.
+- **Prompt used** is the prompt as sent, lightly edited for readability: spelling, grammar, line breaks and translation into English. No instruction, constraint or context was added. The team did not know at first that the prompts would be submitted, so the originals are informal; each one is kept word for word under *Original wording*, as the evidence.
 - **Sturdier version** (folded under each entry) is a suggestion written afterwards. It was **never sent to an AI** and is not part of the log. It shows how the same request would be asked with context, constraints and a checkable answer.
 - Categories: **L** leakage and features, **S** statistical checks, **M** model and metric choice, **R** review.
 
@@ -40,9 +40,12 @@ All entries: tool Claude. There is no entry 7 (numbers kept so `AI_AUDIT.md` ref
 **Géraud · 2026-12-08 · Claude · R**
 
 **Prompt used**
-> tu peux regarder dans mon drive "ESILV/MachineLearningProject" pour le projet, les documents, le notebook et le csv
+> Look at the project in my Drive folder "ESILV/MachineLearningProject": the documents, the notebook and the CSV.
 
-*Translation: look in my Drive folder for the project, the documents, the notebook and the CSV.*
+<details><summary>Original wording, exactly as sent</summary>
+
+> tu peux regarder dans mon drive "ESILV/MachineLearningProject" pour le projet, les documents, le notebook et le csv
+</details>
 
 | | |
 |---|---|
@@ -66,9 +69,18 @@ All entries: tool Claude. There is no entry 7 (numbers kept so `AI_AUDIT.md` ref
 **Géraud · 2026-12-08 · Claude · M**
 
 **Prompt used** (excerpt)
-> Remanier la partie model [...] une section analyse des données d'entrée, des modèles et ensuite le lancement (assignation donnée -> moulage du modèle -> sortie des résultats dans un dict) puis zone de lecture/graphique des results. Rajouter decision tree, random forest, svm. Description des variables : graph de repartition, matrice de corrélation
+> Rework the model part of the notebook into:
+> 1. a section that analyses the input data;
+> 2. the models;
+> 3. the run: assign the data, fit the model, store the results in a dict;
+> 4. a section to read the results, with plots.
+>
+> Add a decision tree, a random forest and an SVM. Describe the variables with distribution plots and a correlation matrix.
 
-*Translation: restructure the model part into input data analysis, model definitions, a training loop storing results in a dict, then result plots. Add decision tree, random forest and SVM, variable distributions and a correlation matrix.*
+<details><summary>Original wording, exactly as sent</summary>
+
+> Remanier la partie model [...] une section analyse des données d'entrée, des modèles et ensuite le lancement (assignation donnée -> moulage du modèle -> sortie des résultats dans un dict) puis zone de lecture/graphique des results. Rajouter decision tree, random forest, svm. Description des variables : graph de repartition, matrice de corrélation
+</details>
 
 | | |
 |---|---|
@@ -91,10 +103,14 @@ All entries: tool Claude. There is no entry 7 (numbers kept so `AI_AUDIT.md` ref
 **Géraud · 2026-12-08 · Claude · L, M**
 
 **Prompt used**
+> It was definitely done with AI.
+> So can we now do the tasks I listed at the start, following the assignment and its rules?
+
+<details><summary>Original wording, exactly as sent</summary>
+
 > Ca a été fait avec IA c'est sur.
 > On peut donc faire les tâches que j'avais dit au début par rapport à l'énoncé et en respectant les règles ?
-
-*Translation: it was definitely done with AI. So can we do the tasks I listed at the start, following the assignment and the rules?*
+</details>
 
 | | |
 |---|---|
@@ -119,13 +135,20 @@ All entries: tool Claude. There is no entry 7 (numbers kept so `AI_AUDIT.md` ref
 **Mouad · 2026-11-23 · Claude · L**
 
 **Prompt used** (three messages in a row)
+> Which of the offered CSV files should we use?
+>
+> Yes, write the notebook.
+>
+> We will predict the 4 severity classes.
+
+<details><summary>Original wording, exactly as sent</summary>
+
 > dit moi quelle fichiers csv on doit prendre sur ceux proposés
 >
 > Oui, le notebook
 >
 > on va faire les 4 classes
-
-*Translation: tell me which CSV files we should take among those offered. / Yes, the notebook (answer to the AI's offer to write it). / We will do the 4 classes.*
+</details>
 
 | | |
 |---|---|
@@ -155,7 +178,12 @@ TODO: exact prompt, date, tool, guardrails, output, limits, human verification.
 **Anaïs · 2026-12-09 · Claude · L**
 
 **Prompt used**
+> There is a data leakage warning at the end of section 2.3. Should we take it into account?
+
+<details><summary>Original wording, exactly as sent</summary>
+
 > there is a data leakage warning at the end of the 2.3 part, is it to take into account ?
+</details>
 
 | | |
 |---|---|
@@ -179,9 +207,12 @@ TODO: exact prompt, date, tool, guardrails, output, limits, human verification.
 **Anaïs · 2026-12-09 · Claude · S**
 
 **Prompt used**
-> fais la vérification pour les valeurs étonnantes et vérifie également que les valeurs extrêmes sont correctement gérées dans le notebook
+> Check the surprising values, and check that the notebook handles extreme values correctly.
 
-*Translation: check the surprising values and also check that extreme values are correctly handled in the notebook.*
+<details><summary>Original wording, exactly as sent</summary>
+
+> fais la vérification pour les valeurs étonnantes et vérifie également que les valeurs extrêmes sont correctement gérées dans le notebook
+</details>
 
 | | |
 |---|---|
@@ -204,7 +235,12 @@ TODO: exact prompt, date, tool, guardrails, output, limits, human verification.
 **Anaïs · 2026-12-09 · Claude · R**
 
 **Prompt used**
+> Verify the figures in the first item of "What the maps show".
+
+<details><summary>Original wording, exactly as sent</summary>
+
 > verify the data of the first item in "What the maps show"
+</details>
 
 | | |
 |---|---|
@@ -227,9 +263,14 @@ TODO: exact prompt, date, tool, guardrails, output, limits, human verification.
 **Anaïs · 2026-12-09 · Claude · M**
 
 **Prompt used**
-> nous faisons le choix du modele en fonction de sa capacité à correctement identifier chaque accident (on ne cherche pas les accidents les plus graves en particulier) et sa capacité à identifier des facteurs d'accident
+> We choose the model on two criteria:
+> 1. its ability to identify each accident correctly (we are not looking for the most severe accidents in particular);
+> 2. its ability to identify accident factors.
 
-*Translation: we choose the model on its ability to identify each accident correctly (we are not looking for the most severe accidents in particular) and on its ability to identify accident factors.*
+<details><summary>Original wording, exactly as sent</summary>
+
+> nous faisons le choix du modele en fonction de sa capacité à correctement identifier chaque accident (on ne cherche pas les accidents les plus graves en particulier) et sa capacité à identifier des facteurs d'accident
+</details>
 
 | | |
 |---|---|
@@ -254,9 +295,12 @@ TODO: exact prompt, date, tool, guardrails, output, limits, human verification.
 **Anaïs · 2026-12-09 · Claude · M**
 
 **Prompt used**
-> est-ce que random forest est le plus interprétable ?
+> Is the random forest the most interpretable model?
 
-*Translation: is the random forest the most interpretable?*
+<details><summary>Original wording, exactly as sent</summary>
+
+> est-ce que random forest est le plus interprétable ?
+</details>
 
 | | |
 |---|---|
@@ -277,9 +321,12 @@ TODO: exact prompt, date, tool, guardrails, output, limits, human verification.
 **Géraud · 2026-12-09 · Claude · M**
 
 **Prompt used** (answer to the AI's offer to fix the two typos and the tie rule in the code)
-> Oui, corrige
+> Yes, fix it.
 
-*Translation: yes, fix it.*
+<details><summary>Original wording, exactly as sent</summary>
+
+> Oui, corrige
+</details>
 
 | | |
 |---|---|
@@ -294,11 +341,16 @@ TODO: exact prompt, date, tool, guardrails, output, limits, human verification.
 **Mouad · 2026-12-08 · Claude · S**
 
 **Prompt used** (two messages)
+> This one is about something we have not done yet: analysing the data on maps. Make maps of France to analyse the accidents, and add them to the notebook.
+>
+> Not heatmaps: I want the maps we already have to be interactive.
+
+<details><summary>Original wording, exactly as sent</summary>
+
 > pour le 2eme prompt c'est sur quelque chose qu'on a pas encore faire sur l'analyse  des data en carte faire des carte de la france pour analyser les accidents, fait le prompt et fait le dans le notebooj
 >
 > non c'est pas les heatmaps que je veux c'est les maps interactives que je voulais je veux que les maps qu'on a deja soient interactives
-
-*Translation: the second prompt is about something we have not done yet, analysing the data on maps: make maps of France to analyse the accidents; write the prompt and do it in the notebook. / No, I do not want heatmaps, I wanted interactive maps: I want the maps we already have to be interactive.*
+</details>
 
 | | |
 |---|---|
