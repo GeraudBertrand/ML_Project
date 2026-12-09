@@ -26,6 +26,7 @@ A sturdy prompt has five parts: **Context** (data, split, target, cell), **Task*
 | 9 | Anaïs | 2026-12-09 | R | A statement of the map analysis | none | 9 | Anaïs |
 | 10 | Anaïs | 2026-12-09 | M | Model selection rule | none | 4, 13 | Anaïs |
 | 11 | Anaïs | 2026-12-09 | M | Is the random forest the most interpretable? | none | 13 | Anaïs |
+| 12 | Géraud | 2026-12-09 | M | Apply the tie rule in the code | none | 4 | TODO |
 
 All entries: tool Claude. There is no entry 7 (numbers kept so `AI_AUDIT.md` references stay valid). Entries 4 and 5 are reserved for Mouad and Abdessamad.
 
@@ -241,6 +242,23 @@ TODO: exact prompt, date, tool, guardrails, output, limits, human verification.
 
 *Why: a yes/no question lets the AI answer from general knowledge without separating it from project results.*
 </details>
+
+## Entry 12: apply the tie rule in the code
+
+**Géraud · 2026-12-09 · Claude · M**
+
+**Prompt used** (answer to the AI's offer to fix the two typos and the tie rule in the code)
+> Oui, corrige
+
+*Translation: yes, fix it.*
+
+| | |
+|---|---|
+| Guardrails given | none beyond the offer made by the AI |
+| Decisions taken by the AI | a tie means within one standard deviation of the top cross-validation macro-F1; among tied models keep the first of Linear SVM, Logistic regression, Decision tree, Random forest. Both choices are assumptions, not team decisions |
+| Output | cell 5.5 of the notebook changed, typos of the 5.1 observation fixed (AUDIT case 4) |
+| Limits | notebook not re-run, so saved outputs and the 5.5 texts are stale; logic checked only with made-up scores |
+| Human verification | TODO |
 
 ---
 

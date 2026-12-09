@@ -26,7 +26,7 @@ Every case uses the same fields, in this order:
 | 1 | Preprocessing | nominal codes treated as numbers | Fixed | entry 1 |
 | 2 | Preprocessing | `opp_manv` missed by the fix | Fixed | TODO |
 | 3 | Preprocessing | text and model disagree on `dep` | Fixed | TODO |
-| 4 | Model selection | best model chosen on macro-F1 alone, tie rule not in the code | Open | entry 3, entry 10 |
+| 4 | Model selection | best model chosen on macro-F1 alone, tie rule not in the code | Partly fixed (code changed, not run) | entry 3, entry 10, entry 12 |
 | 5 | Leakage / Preprocessing | constant feature `n_roads` not checked | Fixed | entry 3 |
 | 6 | Leakage | missing values leak the target | Partly fixed | entry 3, entry 6 |
 | 7 | Text accuracy | share given to the wrong group | Fixed | TODO |
@@ -104,14 +104,15 @@ X_train, X_val, X_test = to_categorical(X_train), to_categorical(X_val), to_cate
 ## Case 4: "best model" chosen on macro-F1 alone
 
 - **Category:** Model selection
-- **Status:** Open
+- **Status:** Partly fixed (code changed 2026-12-09, notebook not re-run)
 - **Origin:** AI generated. Claude, prompt in PROMPT_LOG entry 3.
 - **Caught by:** Claude, reading its own results on 2026-12-08. TODO: member who verified it.
 - **Flaw:** the project stresses recall on killed riders, but the code ranks models on macro-F1 only. It picks the linear SVM for a 0.001 lead (0.521 against 0.520 in cross-validation) although it finds far fewer killed riders on validation 2024: 0.363, against 0.525 for the random forest and 0.685 for logistic regression.
 - **Before:** `best_name = max(results, key=lambda n: results[n]["cv"][0])`
 - **After:** TODO, not fixed yet. The selection rule must be agreed first and applied to cross-validation scores.
 - **Update 2026-12-09:** a member stated the rule in chat (PROMPT_LOG entry 10): models are chosen on macro-F1 in cross-validation, and on a tie the most interpretable one is kept. It is written in the notebook (section 5 title, cells of 5.1 and 5.5) but not in the code: `best_name = max(results, key=lambda n: results[n]["cv"][0])` is unchanged, so the tie rule is not applied. The README still lists this case under known issues.
-- **Open points:** define a tie (for example, a margin in standard deviations of the cross-validation scores), apply it in the code, and update the README.
+- **Update 2026-12-09 (code fixed, not run):** cell 5.5 now applies the tie rule: the top model by cross-validation macro-F1 is found, every model within one standard deviation of it is tied, and the first tied model in the order Linear SVM, Logistic regression, Decision tree, Random forest is selected (`best_name = tied[0]`). The order and the one-standard-deviation margin are assumptions of the AI, to be confirmed by the team. The typos of the cell 5.1 observation were corrected and its text now states the rule. The selection logic was only checked with made-up scores, not with the notebook.
+- **Open points:** re-run the notebook: the saved outputs and the observation texts of 5.5 (tie with the linear SVM, importances of the random forest) were produced by the old selection and may now be wrong. Confirm the margin and the order. Update the README known issue.
 
 ## Case 5: constant feature not checked
 
