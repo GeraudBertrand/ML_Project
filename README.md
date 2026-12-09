@@ -53,20 +53,20 @@ The first run needs an internet connection: the maps download the department out
 
 | Model | Macro-F1 | Balanced accuracy | ROC-AUC (OvR) | Recall hospitalised | Recall killed |
 |---|---|---|---|---|---|
-| Dummy | 0.178 | 0.250 | 0.500 | 0.000 | 0.000 |
-| Logistic regression | 0.472 | 0.589 | 0.802 | 0.390 | 0.685 |
-| Decision tree | 0.448 | 0.559 | 0.770 | 0.363 | 0.637 |
-| Random forest | 0.525 | 0.588 | 0.820 | 0.519 | 0.525 |
-| Linear SVM | 0.525 | 0.549 | 0.815 | 0.498 | 0.363 |
+| Dummy | 0.179 | 0.250 | 0.500 | 0.000 | 0.000 |
+| Logistic regression | 0.461 | 0.581 | 0.796 | 0.392 | 0.680 |
+| Decision tree | 0.426 | 0.551 | 0.758 | 0.337 | 0.658 |
+| Random forest | 0.512 | 0.580 | 0.814 | 0.511 | 0.534 |
+| Linear SVM | 0.514 | 0.541 | 0.809 | 0.492 | 0.372 |
 
-These results are provisional, see the known issues below.
+Scores are the saved outputs of the notebook (riders with no recorded sex removed, `n_roads` dropped). The model-selection cell was changed afterwards (tie rule) and the notebook has not been re-run since. These results are provisional, see the known issues below.
 
 ## Known issues (not fixed yet)
 
-- **Data leakage:** missing values reveal the target (for example, riders with no recorded sex are all unhurt in the training years). See case 6 of the audit.
-- `n_roads` is constant from 2019 to 2022 (case 5).
-- Models are ranked on macro-F1 only, although recall on killed riders matters (case 4).
-- The random forest overfits (macro-F1 0.633 on train, 0.520 in cross-validation).
+- **Possible leakage in missing values:** after removing the riders with no recorded sex, missing trip purpose (141 training riders, 27.0 % unhurt) and missing age (191 riders, 32.5 % unhurt) still point to "unhurt" more than the 8.6 % overall. Not decided yet. See case 6 of the audit.
+- **The notebook must be re-run:** the tie rule of the model selection (case 4) is now in the code, but the saved outputs and the observations of section 5.5 come from the previous selection.
+- **The random forest overfits:** macro-F1 0.626 on train against 0.509 in cross-validation and 0.512 on validation.
+- The observations of the map section ("What the maps show") still contain figures computed before the filter on sex (case 9).
 
 ## Data source
 
