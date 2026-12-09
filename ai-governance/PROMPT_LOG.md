@@ -4,193 +4,249 @@ Guidelines: 3 to 5 critical interactions (feature engineering and leakage, stati
 
 AI use declaration: Claude (Claude Code) was used to review the project documents and notebooks and to draft this folder. TODO: each member lists the other AI tools they used and for what.
 
-Prompts are quoted **exactly as typed**, in the original language, with an English translation when needed. A quoted prompt is never edited. Better formulations are kept in a separate section at the end (Part B) and are **not** log entries.
+## Reading guide
 
-## How to read this file
+- **Prompt used** is quoted exactly as typed (original language, English translation when needed). It is never edited: it is the evidence.
+- **Sturdier version** (folded under each entry) is a suggestion written afterwards. It was **never sent to an AI** and is not part of the log. It shows how the same request would be asked with context, constraints and a checkable answer.
+- Categories: **L** leakage and features, **S** statistical checks, **M** model and metric choice, **R** review.
 
-- **Part A** is the log: what was really asked, what came back, what was checked.
-- **Part B** proposes, for each logged prompt, a sturdier way to ask it. These are suggestions for the next prompts and for the oral discussion. They were never sent to an AI.
-- Categories: **L** = leakage and features, **S** = statistical checks and assumptions, **M** = model and metric choice, **R** = review and verification of existing work.
+A sturdy prompt has five parts: **Context** (data, split, target, cell), **Task** (one verb, one object), **Constraints** (rules of `RULES.md`: training years only, no 2025, fit inside the pipeline, forbidden columns), **Before** (assumptions and leakage risks listed first), **After** (what was run, what was not verified).
 
 ## Overview
 
-| # | Author | Date | Tool | Cat. | Topic | Guardrails in the prompt | Audit cases | Human check |
-|---|---|---|---|---|---|---|---|---|
-| 1 | Géraud | 2026-12-08 | Claude | R | Review of the Drive folder | none | 1 | Géraud |
-| 2 | Géraud | 2026-12-08 | Claude | M | Notebook structure and models to add | structure only | none | Géraud |
-| 3 | Géraud | 2026-12-08 | Claude | L, M | First implementation of the pipeline | refers to the assignment and rules | 4, 5, 6 | Géraud |
-| 4 | Mouad | TODO | TODO | TODO | TODO | TODO | TODO | TODO |
-| 5 | Abdessamad | TODO | TODO | TODO | TODO | TODO | TODO | TODO |
-| 6 | Anaïs | 2026-12-09 | Claude | L | Leakage warning of section 2.3 | none | 6, 14 | Anaïs |
-| 8 | Anaïs | 2026-12-09 | Claude | S | Extreme values | none | 10, 11, 14 | Anaïs |
-| 9 | Anaïs | 2026-12-09 | Claude | R | Statement of the map analysis | none | 9 | Anaïs |
-| 10 | Anaïs | 2026-12-09 | Claude | M | Model selection rule | none | 4, 13 | Anaïs |
-| 11 | Anaïs | 2026-12-09 | Claude | M | Is the random forest the most interpretable? | none | 13 | Anaïs |
+| # | Author | Date | Cat. | Topic | Guardrails in the prompt | Audit cases | Human check |
+|---|---|---|---|---|---|---|---|
+| 1 | Géraud | 2026-12-08 | R | Review of the Drive folder | none | 1 | Géraud |
+| 2 | Géraud | 2026-12-08 | M | Notebook structure, models to add | structure only | none | Géraud |
+| 3 | Géraud | 2026-12-08 | L, M | First implementation of the pipeline | refers to assignment and rules | 4, 5, 6 | Géraud |
+| 4 | Mouad | TODO | TODO | TODO | TODO | TODO | TODO |
+| 5 | Abdessamad | TODO | TODO | TODO | TODO | TODO | TODO |
+| 6 | Anaïs | 2026-12-09 | L | Leakage warning of section 2.3 | none | 6, 14 | Anaïs |
+| 8 | Anaïs | 2026-12-09 | S | Extreme values | none | 10, 11, 14 | Anaïs |
+| 9 | Anaïs | 2026-12-09 | R | A statement of the map analysis | none | 9 | Anaïs |
+| 10 | Anaïs | 2026-12-09 | M | Model selection rule | none | 4, 13 | Anaïs |
+| 11 | Anaïs | 2026-12-09 | M | Is the random forest the most interpretable? | none | 13 | Anaïs |
 
-There is no entry 7: numbers are kept as they are so that references from `AI_AUDIT.md` stay valid. Entries 4 and 5 are reserved for Mouad and Abdessamad.
+All entries: tool Claude. There is no entry 7 (numbers kept so `AI_AUDIT.md` references stay valid). Entries 4 and 5 are reserved for Mouad and Abdessamad.
 
-**Possible shortlist to submit (the team decides, 3 to 5 prompts):** 3 (implementation, model and leakage decisions), 6 (leakage), 8 (statistical checks), 10 (model and metric choice), 11 (interpretability). Entries 1, 2 and 9 are review or planning prompts with fewer decisions in them.
+**Possible shortlist to submit (the team decides):** 3, 6, 8, 10, 11.
 
 ---
 
-# Part A: log of the prompts actually used
-
 ## Entry 1: project review
 
-- **Author / date / tool:** Géraud, 2026-12-08, Claude
-- **Category:** R (review)
+**Géraud · 2026-12-08 · Claude · R**
 
-**Prompt**
+**Prompt used**
 > tu peux regarder dans mon drive "ESILV/MachineLearningProject" pour le projet, les documents, le notebook et le csv
 
 *Translation: look in my Drive folder for the project, the documents, the notebook and the CSV.*
 
-- **Guardrails given:** none (no schema, assumptions or leakage rules).
-- **Output:** the AI reported that the merged notebook treats BAAC integer codes as numbers, while the other notebook converts them to categories (AI_AUDIT, case 1).
-- **Limits:** nothing was re-run; only about the first 5,000 lines of the CSV were visible.
-- **Human verification:** Géraud
+| | |
+|---|---|
+| Guardrails given | none |
+| Output | the merged notebook treats BAAC integer codes as numbers, the other notebook converts them to categories (AUDIT case 1) |
+| Limits | nothing re-run; only about the first 5,000 lines of the CSV visible |
+| Human verification | Géraud |
+
+<details><summary>Sturdier version (suggestion, never sent)</summary>
+
+> **Context:** Drive folder ESILV/MachineLearningProject (brief, notebooks, `riders_2019_2025.csv`).
+> **Task:** read-only review. For each notebook, say how BAAC codes, missing values and the train/validation/test split are handled.
+> **Constraints:** read `RULES.md` first; change nothing; do not load or score 2025 rows.
+> **After:** a table of findings (file, cell, quote), then what you could not check.
+
+*Why: no read-only instruction, no rules, no output format; the AI chose what to look at.*
+</details>
 
 ## Entry 2: notebook restructuring
 
-- **Author / date / tool:** Géraud, 2026-12-08, Claude
-- **Category:** M (model structure)
+**Géraud · 2026-12-08 · Claude · M**
 
-**Prompt** (excerpt)
+**Prompt used** (excerpt)
 > Remanier la partie model [...] une section analyse des données d'entrée, des modèles et ensuite le lancement (assignation donnée -> moulage du modèle -> sortie des résultats dans un dict) puis zone de lecture/graphique des results. Rajouter decision tree, random forest, svm. Description des variables : graph de repartition, matrice de corrélation
 
 *Translation: restructure the model part into input data analysis, model definitions, a training loop storing results in a dict, then result plots. Add decision tree, random forest and SVM, variable distributions and a correlation matrix.*
 
-- **Guardrails given:** structure of the pipeline only.
-- **Output:** proposal only, no code yet. The AI suggested a linear SVM (a kernel SVM is slow on about 94,000 training rows), Spearman for numeric variables and Cramér's V for categorical ones, tuning on 2019–2023 with year-ordered folds, and 2025 left untouched.
-- **Human verification:** Géraud
+| | |
+|---|---|
+| Guardrails given | structure of the pipeline only |
+| Output | proposal only, no code. Linear SVM (a kernel SVM is slow on about 94,000 training rows), Spearman for numeric and Cramér's V for categorical variables, tuning on 2019–2023 with year-ordered folds, 2025 untouched |
+| Human verification | Géraud |
+
+<details><summary>Sturdier version (suggestion, never sent)</summary>
+
+> **Context:** 127,730 riders, target `severity_4`, train 2019–2023, validation 2024, test 2025.
+> **Task:** propose, without code, a notebook structure: (1) input data analysis on training years, (2) model definitions: dummy, logistic regression, decision tree, random forest, SVM, (3) one loop fitting each model inside a `Pipeline` and storing results in a dict, (4) result plots.
+> **Constraints:** class weights; year-ordered cross-validation inside 2019–2023; 2025 untouched.
+> **Before:** list assumptions, leakage risks and the training cost of each model on about 94,000 rows.
+
+*Why: structure only; no data scope, no cost limit, no leakage check.*
+</details>
 
 ## Entry 3: first implementation of the pipeline
 
-- **Author / date / tool:** Géraud, 2026-12-08, Claude
-- **Category:** L and M (features, leakage, model and metric choice)
+**Géraud · 2026-12-08 · Claude · L, M**
 
-**Prompt**
+**Prompt used**
 > Ca a été fait avec IA c'est sur.
 > On peut donc faire les tâches que j'avais dit au début par rapport à l'énoncé et en respectant les règles ?
 
 *Translation: it was definitely done with AI. So can we do the tasks I listed at the start, following the assignment and the rules?*
 
-- **Guardrails given:** reference to the assignment and its rules; the task list of entry 2.
-- **Decisions taken by the AI:** preprocessing and feature selection inside the pipeline, fitted on training folds only; tuning and model choice by year-ordered folds on 2019–2023, 2024 as check, 2025 unused; BAAC codes one-hot encoded; `dep`, `secu1`–`secu3` and duplicate columns left out; speed limit outside 5–130 and lanes outside 1–12 set to missing; class weights.
-- **Output:** `notebooks/Motorcyclist_Severity.ipynb`. Validation 2024 macro-F1: dummy 0.178, logistic regression 0.472, decision tree 0.448, random forest 0.525, linear SVM 0.525.
-- **Flaws seen afterwards:** AI_AUDIT, cases 4, 5 and 6.
-- **Human verification:** Géraud
+| | |
+|---|---|
+| Guardrails given | reference to the assignment and its rules; the task list of entry 2 |
+| Decisions taken by the AI | preprocessing and feature selection inside the pipeline, fitted on training folds only; tuning and model choice by year-ordered folds on 2019–2023, 2024 as check, 2025 unused; BAAC codes one-hot encoded; `dep`, `secu1`–`secu3` and duplicate columns left out; speed limit outside 5–130 and lanes outside 1–12 set to missing; class weights |
+| Output | `notebooks/Motorcyclist_Severity.ipynb`. Validation 2024 macro-F1: dummy 0.178, logistic regression 0.472, decision tree 0.448, random forest 0.525, linear SVM 0.525 |
+| Flaws seen afterwards | AUDIT cases 4, 5, 6 |
+| Human verification | Géraud |
+
+<details><summary>Sturdier version (suggestion, never sent)</summary>
+
+> **Task:** implement the structure agreed in entry 2 in `notebooks/Motorcyclist_Severity.ipynb`.
+> **Constraints:** sections 2 to 5 of `RULES.md`. One-hot encode BAAC codes. Fit imputation, scaling, encoding and feature selection inside the `Pipeline`. Never put riders of one accident on both sides of a split. Report macro-F1, balanced accuracy, one-vs-rest ROC-AUC, recall for hospitalised and killed, confusion matrices, and train, cross-validation and validation scores.
+> **Before:** for each feature, say when it is recorded and whether the outcome can influence it (flag safety equipment).
+> **After:** say what you ran and what you did not verify.
+
+*Why: "following the rules" without naming them; the AI had to guess which ones matter.*
+</details>
 
 ## Entry 4: TODO (Mouad)
 
-TODO: prompt (exact), date, tool, guardrails, output, limits, human verification.
+TODO: exact prompt, date, tool, guardrails, output, limits, human verification.
 
 ## Entry 5: TODO (Abdessamad)
 
-TODO: prompt (exact), date, tool, guardrails, output, limits, human verification.
+TODO: exact prompt, date, tool, guardrails, output, limits, human verification.
 
 ## Entry 6: leakage warning of section 2.3
 
-- **Author / date / tool:** Anaïs, 2026-12-09, Claude
-- **Category:** L (leakage)
+**Anaïs · 2026-12-09 · Claude · L**
 
-**Prompt**
+**Prompt used**
 > there is a data leakage warning at the end of the 2.3 part, is it to take into account ?
 
-- **Guardrails given:** none; the notebook was attached.
-- **Output:** the AI recomputed the figures of the warning from the CSV (659 training riders with no recorded sex, all unhurt; missing trip purpose 87 %; missing age 85 %) and advised removing the riders with no recorded sex before the split, then re-checking trip purpose and age. The team applied `df = df[df["sexe"].notna()]` (AI_AUDIT, case 6).
-- **Limits:** figures computed outside the notebook. The AI also looked at validation and test years (AI_AUDIT, case 14).
-- **Human verification:** Anaïs
+| | |
+|---|---|
+| Guardrails given | none; the notebook was attached |
+| Output | figures recomputed from the CSV (659 training riders with no recorded sex, all unhurt; missing trip purpose 87 %; missing age 85 %). Advice: remove riders with no recorded sex before the split, then re-check trip purpose and age. Applied: `df = df[df["sexe"].notna()]` (AUDIT case 6) |
+| Limits | figures computed outside the notebook; the AI also looked at validation and test years (AUDIT case 14) |
+| Human verification | Anaïs |
+
+<details><summary>Sturdier version (suggestion, never sent)</summary>
+
+> **Context:** the attached notebook, warning at the end of section 2.3.
+> **Task:** using training years 2019–2023 only, recompute the figures quoted in the warning. For each variable concerned, say when it is recorded and whether the outcome can influence it. Propose options (remove the records, remove the missing indicator, keep) and the check that would compare them on validation 2024.
+> **Constraints:** do not load 2025 rows.
+> **After:** list the figures you could not reproduce.
+
+*Why: no scope on the data the AI could open (leads to AUDIT case 14); no request to compare options.*
+</details>
 
 ## Entry 8: extreme values
 
-- **Author / date / tool:** Anaïs, 2026-12-09, Claude
-- **Category:** S (statistical checks)
+**Anaïs · 2026-12-09 · Claude · S**
 
-**Prompt**
+**Prompt used**
 > fais la vérification pour les valeurs étonnantes et vérifie également que les valeurs extrêmes sont correctement gérées dans le notebook
 
 *Translation: check the surprising values and also check that extreme values are correctly handled in the notebook.*
 
-- **Guardrails given:** none.
-- **Output:** `nbv = 12` concerns 40 riders (36 accidents), mostly motorways in Île-de-France; 11 riders are doubtful (municipal or departmental roads at 50 km/h or less) and could not be confirmed with the data. The rules on `vma` and `nbv` are correct; `n_vehicles` (maximum 11) had no treatment; the "robust to outliers" sentence about the standardisation is wrong (AI_AUDIT, cases 10 and 11).
-- **Limits:** checked on the whole CSV, including 2025 rows (AI_AUDIT, case 14). Nothing was re-run in the notebook by the AI.
-- **Human verification:** Anaïs
+| | |
+|---|---|
+| Guardrails given | none |
+| Output | `nbv = 12` concerns 40 riders (36 accidents), mostly Île-de-France motorways; 11 riders doubtful (municipal or departmental roads at 50 km/h or less), not confirmable. Rules on `vma` and `nbv` correct; `n_vehicles` (maximum 11) had no treatment; "robust to outliers" about the standardisation is wrong (AUDIT cases 10, 11) |
+| Limits | checked on the whole CSV, 2025 rows included (AUDIT case 14); nothing re-run in the notebook |
+| Human verification | Anaïs |
+
+<details><summary>Sturdier version (suggestion, never sent)</summary>
+
+> **Task:** for each numeric feature, give minimum, maximum and quantiles on the training years, the domain rule applied in the notebook, the number of riders it affects, and whether the model or the scaler is sensitive to it.
+> **Constraints:** training years only; change nothing in the notebook; propose fixes with counts.
+> **After:** list the values you could not confirm with the data.
+
+*Why: "surprising" and "correct" are undefined; no scope, no output format.*
+</details>
 
 ## Entry 9: check of a statement of the map analysis
 
-- **Author / date / tool:** Anaïs, 2026-12-09, Claude
-- **Category:** R (review)
+**Anaïs · 2026-12-09 · Claude · R**
 
-**Prompt**
+**Prompt used**
 > verify the data of the first item in "What the maps show"
 
-- **Guardrails given:** none.
-- **Output:** the figures of the item match the CSV except "two riders out of three" (69.1 %); the list of cities is only partly supported (AI_AUDIT, case 9).
-- **Limits:** department counts only, no commune level. Not fixed in the notebook yet.
-- **Human verification:** Anaïs
+| | |
+|---|---|
+| Guardrails given | none |
+| Output | figures match the CSV except "two riders out of three" (69.1 %); the list of cities is only partly supported (AUDIT case 9) |
+| Limits | department counts only, no commune level; not fixed in the notebook yet |
+| Human verification | Anaïs |
+
+<details><summary>Sturdier version (suggestion, never sent)</summary>
+
+> **Task:** check each figure of the first item of "What the maps show" against `riders_2019_2025.csv`, training years, with the same filters as the map cell. Give, per figure: text value, recomputed value, match or not.
+> **Constraints:** do not load 2025 rows.
+> **After:** say what cannot be verified at department level (communes).
+
+*Why: the data the figures must be checked against was not defined.*
+</details>
 
 ## Entry 10: model selection rule
 
-- **Author / date / tool:** Anaïs, 2026-12-09, Claude
-- **Category:** M (model and metric choice)
+**Anaïs · 2026-12-09 · Claude · M**
 
-**Prompt**
+**Prompt used**
 > nous faisons le choix du modele en fonction de sa capacité à correctement identifier chaque accident (on ne cherche pas les accidents les plus graves en particulier) et sa capacité à identifier des facteurs d'accident
 
 *Translation: we choose the model on its ability to identify each accident correctly (we are not looking for the most severe accidents in particular) and on its ability to identify accident factors.*
 
-- **Guardrails given:** none.
-- **Decisions taken by the AI:** macro-F1 already fits the first criterion, so the tuning (`scoring="f1_macro"`) is kept and nothing has to be retrained; recall on killed riders stays a reported figure, not a selection criterion; permutation importance on the model ranked first answers the second criterion; on a tie, keep the most interpretable model.
-- **Output:** the team wrote the rule in the notebook and added the permutation importance cell (top variables: `opp_group`, `obsm`, `agg`, from a screenshot of the output on validation 2024).
-- **Limits:** the code that picks the best model is unchanged, so the tie rule is not applied (AI_AUDIT, case 4). The README still says that recall on killed riders matters (case 4 of its known issues).
-- **Human verification:** Anaïs
+| | |
+|---|---|
+| Guardrails given | none |
+| Decisions taken by the AI | macro-F1 fits the first criterion, so `scoring="f1_macro"` is kept and nothing is retrained; recall on killed riders stays a reported figure, not a selection criterion; permutation importance on the model ranked first answers the second criterion; on a tie, keep the most interpretable model |
+| Output | the team wrote the rule in the notebook and added the permutation importance cell (top variables `opp_group`, `obsm`, `agg`, from a screenshot of the output on validation 2024) |
+| Limits | the code that picks the best model is unchanged, so the tie rule is not applied (AUDIT case 4); the README still says recall on killed riders matters |
+| Human verification | Anaïs |
+
+<details><summary>Sturdier version (suggestion, never sent)</summary>
+
+> **Context:** selection criteria: (1) identify each class correctly, no priority on the most severe; (2) identify accident factors.
+> **Task:** say whether the current tuning and selection code match these criteria; what must change in the code if not; how a tie is defined and broken (for example within one standard deviation of the cross-validation scores); how recall on killed riders is reported.
+> **Constraints:** selection on cross-validation inside 2019–2023, 2024 as check, 2025 untouched.
+> **After:** point to the lines of code that apply the rule.
+
+*Why: a criterion was stated, but no request to check it against the code, to define a tie, or to say what changes.*
+</details>
 
 ## Entry 11: is the random forest the most interpretable?
 
-- **Author / date / tool:** Anaïs, 2026-12-09, Claude
-- **Category:** M (model choice)
+**Anaïs · 2026-12-09 · Claude · M**
 
-**Prompt**
+**Prompt used**
 > est-ce que random forest est le plus interprétable ?
 
 *Translation: is the random forest the most interpretable?*
 
-- **Guardrails given:** none.
-- **Output:** no. The decision tree and the linear models (logistic regression, linear SVM) are more readable; permutation importance can be applied to any model; on a tie the linear SVM should be kept, with logistic regression as a check (AI_AUDIT, case 13).
-- **Limits:** general knowledge about the models, no project output; the tie margin (one standard deviation of the cross-validation scores) was not computed.
-- **Human verification:** Anaïs
+| | |
+|---|---|
+| Guardrails given | none |
+| Output | no. The decision tree and the linear models are more readable; permutation importance works with any model; on a tie keep the linear SVM, with logistic regression as a check (AUDIT case 13) |
+| Limits | general knowledge, no project output; the tie margin (one standard deviation of the cross-validation scores) was not computed |
+| Human verification | Anaïs |
 
----
+<details><summary>Sturdier version (suggestion, never sent)</summary>
 
-# Part B: how each prompt could be written better (suggestions, never sent)
+> **Task:** compare the four models on interpretability for identifying accident factors: what each gives (coefficients, tree rules, permutation importance) and the caveats (correlated one-hot variables; the random forest overfits, 0.63 on training against 0.51 in cross-validation). Say which claims come from project outputs and which from general knowledge. Recommend a tie rule and how to check it.
 
-Common weaknesses of the logged prompts: no context (data, split, target), no constraint taken from `RULES.md`, no request to list assumptions and leakage risks first, no request to say what was not checked, and no scope for the data the AI may open. Every entry from 6 on left the AI free to load the whole CSV, which led to AI_AUDIT case 14.
-
-A sturdy prompt has five parts:
-
-1. **Context:** data, split, target, file or cell concerned.
-2. **Task:** one verb, one object, what the answer looks like.
-3. **Constraints:** the relevant rules of `RULES.md` (training years only, no 2025, fit inside the pipeline, forbidden columns).
-4. **Before:** assumptions and leakage risks listed first.
-5. **After:** what was run, what was not verified, how a human can check each point.
-
-| Entry | What was weak | Suggested formulation |
-|---|---|---|
-| 1 | no read-only instruction, no rules, no output format, so the AI chose what to look at | *Context:* Drive folder ESILV/MachineLearningProject (brief, notebooks, `riders_2019_2025.csv`). *Task:* read-only review. For each notebook, say how BAAC codes, missing values and the train/validation/test split are handled. *Constraints:* read `RULES.md` first; change nothing; do not load or score 2025 rows. *After:* a table of findings with file, cell and a quote each, then a list of what you could not check. |
-| 2 | structure asked, but no data scope, no cost limit, no leakage check | *Context:* 127,730 riders, target `severity_4`, train 2019–2023, validation 2024, test 2025. *Task:* propose, without code, a notebook structure: (1) input data analysis, training years only, (2) model definitions: dummy, logistic regression, decision tree, random forest, SVM, (3) one loop that fits each model inside a `Pipeline` and stores results in a dict, (4) result plots. *Constraints:* class weights; year-ordered cross-validation inside 2019–2023; 2025 untouched. *Before:* list assumptions, leakage risks and the training cost of each model on about 94,000 rows. |
-| 3 | "following the rules" without naming them, so the AI had to guess which ones matter | *Task:* implement the structure agreed in entry 2 in `notebooks/Motorcyclist_Severity.ipynb`. *Constraints:* sections 2 to 5 of `RULES.md`; one-hot encode BAAC codes; fit imputation, scaling, encoding and feature selection inside the `Pipeline`; never put riders of one accident on both sides of a split; report macro-F1, balanced accuracy, one-vs-rest ROC-AUC, recall for hospitalised and killed, confusion matrices, and train, cross-validation and validation scores. *Before:* for each feature, say when it is recorded and whether the outcome can influence it (flag safety equipment). *After:* say what you ran and what you did not verify. |
-| 6 | no scope for the data the AI could open, no request to compare options | *Context:* the attached notebook, warning at the end of 2.3. *Task:* using training years 2019–2023 only, recompute the figures quoted in the warning; for each variable concerned, say when it is recorded and whether the outcome can influence it; propose options (remove the records, remove the missing indicator, keep) and the check that would compare them on validation 2024. *Constraints:* do not load 2025 rows. *After:* list the figures you could not reproduce. |
-| 8 | "surprising" and "correct" are not defined; no scope, no output format | *Task:* for each numeric feature, give minimum, maximum and quantiles on the training years, the domain rule applied in the notebook, the number of riders it affects, and whether the model or the scaler is sensitive to it. *Constraints:* training years only; change nothing in the notebook; propose fixes with counts. *After:* list the values you could not confirm with the data. |
-| 9 | no definition of the data the figures must be checked against | *Task:* check each figure of the first item of "What the maps show" against `riders_2019_2025.csv`, training years, with the same filters as the map cell. Give, per figure: text value, recomputed value, match or not. *Constraints:* do not load 2025 rows. *After:* say what cannot be verified at department level (communes). |
-| 10 | a choice criterion stated, but no request to check it against the code, to define a tie, or to say what changes | *Context:* selection criteria: (1) identify each class correctly, with no priority on the most severe; (2) identify accident factors. *Task:* say whether the current tuning and the selection code match these criteria, what must change in the code if not, how a tie between models is defined and broken (for example within one standard deviation of the cross-validation scores), and how recall on killed riders is reported. *Constraints:* selection on cross-validation inside 2019–2023, 2024 as check, 2025 untouched. *After:* point to the lines of code that apply the rule. |
-| 11 | a yes/no question, so the AI could answer from general knowledge without separating it from project results | *Task:* compare the four models on interpretability for the purpose of identifying accident factors: what each gives (coefficients, tree rules, permutation importance), and the caveats (correlated one-hot variables; the random forest overfits: 0.63 on training against 0.51 in cross-validation). Say which claims come from project outputs and which from general knowledge. Recommend a tie rule and say how to check it. |
+*Why: a yes/no question lets the AI answer from general knowledge without separating it from project results.*
+</details>
 
 ---
 
 ## Template for the next high-stakes prompt (NOT USED YET, do not count it as an entry)
 
-> Context: 127,730 riders, one row per rider, target `severity_4` (4 ordered classes, "killed" 3.7%). Split by year: train 2019–2023, validation 2024, test 2025.
-> Task: [name the model and the features].
-> Constraints: BAAC integer codes are nominal; fit imputers, encoders, scalers and feature selection on training folds only; never use `grav`, `severity_label` or `severe` as features; do not touch 2025; report macro-F1 and per-class recall, not accuracy alone.
-> Before writing code, list the assumptions and the leakage risks. After, say how to check each one.
+> **Context:** 127,730 riders, one row per rider, target `severity_4` (4 ordered classes, "killed" 3.7 %). Split by year: train 2019–2023, validation 2024, test 2025.
+> **Task:** [name the model and the features].
+> **Constraints:** BAAC integer codes are nominal; fit imputers, encoders, scalers and feature selection on training folds only; never use `grav`, `severity_label` or `severe` as features; do not touch 2025; report macro-F1 and per-class recall, not accuracy alone.
+> **Before writing code,** list the assumptions and the leakage risks. **After,** say how to check each one.
