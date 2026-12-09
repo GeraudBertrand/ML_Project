@@ -6,7 +6,7 @@ AI use declaration: Claude (Claude Code) was used to review the project document
 
 ## Reading guide
 
-- **Prompt used** is the prompt as sent, lightly edited for readability: spelling, grammar, line breaks and translation into English. No instruction, constraint or context was added. The team did not know at first that the prompts would be submitted, so the originals are informal; each one is kept word for word under *Original wording*, as the evidence.
+- **Prompt used** is the prompt as sent, lightly edited for readability: spelling, grammar, line breaks and translation into English. No instruction or constraint was added; context taken from earlier in the same chat is marked *Context*. The team did not know at first that the prompts would be submitted, so the originals are informal. They are kept word for word under *Original wording*, except for entries 4 and 13, whose originals are in Mouad's chat history.
 - **Sturdier version** (folded under each entry) is a suggestion written afterwards. It was **never sent to an AI** and is not part of the log. It shows how the same request would be asked with context, constraints and a checkable answer.
 - Categories: **L** leakage and features, **S** statistical checks, **M** model and metric choice, **R** review.
 
@@ -19,7 +19,7 @@ A sturdy prompt has five parts: **Context** (data, split, target, cell), **Task*
 | 1 | Géraud | 2026-12-08 | R | Review of the Drive folder | none | 1 | Géraud |
 | 2 | Géraud | 2026-12-08 | M | Notebook structure, models to add | structure only | none | Géraud |
 | 3 | Géraud | 2026-12-08 | L, M | First implementation of the pipeline | refers to assignment and rules | 4, 5, 6 | Géraud |
-| 4 | Mouad | 2026-11-23 | L | Building the dataset from the four BAAC tables | none | 15, 16, 17 | TODO |
+| 4 | Mouad | 2026-11-23 | L | Building the dataset from the four BAAC tables | scope and target | 15, 16, 17 | Mouad |
 | 5 | Abdessamad | TODO | TODO | TODO | TODO | TODO | TODO |
 | 6 | Anaïs | 2026-12-09 | L | Leakage warning of section 2.3 | none | 6, 14 | Anaïs |
 | 8 | Anaïs | 2026-12-09 | S | Extreme values | none | 10, 11, 14 | Anaïs |
@@ -27,7 +27,7 @@ A sturdy prompt has five parts: **Context** (data, split, target, cell), **Task*
 | 10 | Anaïs | 2026-12-09 | M | Model selection rule | none | 4, 13 | Anaïs |
 | 11 | Anaïs | 2026-12-09 | M | Is the random forest the most interpretable? | none | 13 | Anaïs |
 | 12 | Géraud | 2026-12-09 | M | Apply the tie rule in the code | none | 4 | TODO |
-| 13 | Mouad | 2026-12-08 | S | Interactive maps of the accidents | none | 8, 9 | TODO |
+| 13 | Mouad | 2026-12-08 | S | Interactive maps of the accidents | example project, interactive maps | 8, 9 | Mouad |
 
 All entries: tool Claude. There is no entry 7 (numbers kept so `AI_AUDIT.md` references stay valid). Entry 5 is reserved for Abdessamad.
 
@@ -135,29 +135,22 @@ All entries: tool Claude. There is no entry 7 (numbers kept so `AI_AUDIT.md` ref
 **Mouad · 2026-11-23 · Claude · L**
 
 **Prompt used** (three messages in a row)
+> *Context given earlier in the same chat:* we chose the motorcycle subject: predict the injury severity of motorcyclists in French road accidents, from the BAAC data on data.gouv.fr, which includes the GPS position of each accident.
+>
 > Which of the offered CSV files should we use?
 >
 > Yes, write the notebook.
 >
 > We will predict the 4 severity classes.
 
-<details><summary>Original wording, exactly as sent</summary>
-
-> dit moi quelle fichiers csv on doit prendre sur ceux proposés
->
-> Oui, le notebook
->
-> on va faire les 4 classes
-</details>
-
 | | |
 |---|---|
-| Guardrails given | none; the problem (severity of motorcyclists, BAAC data) had been framed earlier in the same chat |
+| Guardrails given | scope set by Mouad: motorcyclists only, BAAC files offered on data.gouv.fr; target fixed to the 4 severity classes. No constraint on the joins or on leakage |
 | Decisions taken by the AI | one row per rider: driver or passenger (`catu` 1 or 2) of a powered two-wheeler (`catv` 2, 30–34), metropolitan France; pedestrians hit by a motorcycle removed (6,306); one `lieux` row per accident (highest speed limit) plus `n_roads`; ids normalised (`Accident_Id` in 2022, non-breaking spaces in 2025); `grav` remapped to `severity_4`; train 2019–2023, validation 2024, test 2025 |
 | Output | `01_data_loading.ipynb` (downloads the 28 CSV files, joins them, writes `riders_2019_2025.csv`): 139,072 drivers and passengers before and after the joins, 127,730 riders in the final file. Its join code is now cell 4 of `notebooks/Motorcyclist_Severity.ipynb` |
 | Flaws seen afterwards | AUDIT cases 15, 16, 17 |
 | Limits | the merges did not check key uniqueness until 2026-12-08 (AUDIT case 15); `01_data_loading.ipynb` itself is not in the repository |
-| Human verification | TODO |
+| Human verification | Mouad |
 
 <details><summary>Sturdier version (suggestion, never sent)</summary>
 
@@ -340,26 +333,25 @@ TODO: exact prompt, date, tool, guardrails, output, limits, human verification.
 
 **Mouad · 2026-12-08 · Claude · S**
 
-**Prompt used** (two messages)
+**Prompt used** (four messages in a row)
+> *Context:* the rider dataset of entry 4 and the group notebook.
+>
 > This one is about something we have not done yet: analysing the data on maps. Make maps of France to analyse the accidents, and add them to the notebook.
+>
+> Can we have maps like the ones in a project I already did? https://github.com/GeraudBertrand/ESILV_Python
+>
+> Keep only the map of riders hospitalised or killed, not the killed-only one, and make the heatmaps too.
 >
 > Not heatmaps: I want the maps we already have to be interactive.
 
-<details><summary>Original wording, exactly as sent</summary>
-
-> pour le 2eme prompt c'est sur quelque chose qu'on a pas encore faire sur l'analyse  des data en carte faire des carte de la france pour analyser les accidents, fait le prompt et fait le dans le notebooj
->
-> non c'est pas les heatmaps que je veux c'est les maps interactives que je voulais je veux que les maps qu'on a deja soient interactives
-</details>
-
 | | |
 |---|---|
-| Guardrails given | none |
-| Decisions taken by the AI | training years only (2019–2023); one map of every rider coloured by severity, filterable by class; one map by department of the share hospitalised or killed, with 95 % Wilson intervals on hover; comparison inside and outside built-up areas (`agg`); the department is not added as a one-hot feature |
+| Guardrails given | an example project to follow; only the hospitalised-or-killed map by department; the maps must be interactive |
+| Decisions taken by the AI | plotly for the interactive maps; training years only (2019–2023); one map of every rider coloured by severity, filterable by class; one map by department of the share hospitalised or killed, with 95 % Wilson intervals on hover; comparison inside and outside built-up areas (`agg`); the department is not added as a one-hot feature |
 | Output | section 0.2 of `Motorcyclist_Severity_Dataset_Baseline.ipynb` (group Drive), later merged into `notebooks/Motorcyclist_Severity.ipynb`. 25.5 % hospitalised or killed inside built-up areas against 53.0 % outside; from 6.4 % in Paris to 79.5 % in Dordogne (training years, before the sex filter of AUDIT case 6) |
 | Flaws seen afterwards | AUDIT case 9 (a sentence of "What the maps show" written by the AI does not match the data), case 8 (map outlines download on a fresh clone) |
-| Limits | the first answer also made a killed-only map and heatmaps that were not asked for; both were removed at Mouad's request. Part of the gap between departments may come from how accidents are recorded, which the data cannot show |
-| Human verification | TODO |
+| Limits | a killed-only map was made at first and removed at Mouad's request; heatmaps were added, then removed when Mouad said he wanted the existing maps to be interactive. Part of the gap between departments may come from how accidents are recorded, which the data cannot show |
+| Human verification | Mouad |
 
 <details><summary>Sturdier version (suggestion, never sent)</summary>
 
