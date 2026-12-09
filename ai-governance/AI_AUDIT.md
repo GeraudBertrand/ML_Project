@@ -62,6 +62,7 @@ X_train, X_val, X_test = to_categorical(X_train), to_categorical(X_val), to_cate
 - **Flaw:** the project stresses recall on killed riders, but the code ranks models on macro-F1 only. It picks the linear SVM for a 0.001 lead (0.521 against 0.520 in cross-validation) although it finds far fewer killed riders on validation 2024: 0.363, against 0.525 for the random forest and 0.685 for logistic regression.
 - **Before:** `best_name = max(results, key=lambda n: results[n]["cv"][0])`
 - **After:** TODO, not fixed yet. The selection rule must be agreed first and applied to cross-validation scores.
+- **Update 2026-12-09:** a member stated the rule in chat (PROMPT_LOG entry 10): models are chosen on macro-F1 in cross-validation, and on a tie the most interpretable one is kept. It is written in the notebook (section 5 title, cells of 5.1 and 5.5) but not in the code: `best_name = max(results, key=lambda n: results[n]["cv"][0])` is unchanged, so the tie rule is not applied. The README still lists this case under known issues.
 
 ## Case 5: constant feature not checked
 
@@ -70,6 +71,7 @@ X_train, X_val, X_test = to_categorical(X_train), to_categorical(X_val), to_cate
 - **Flaw:** `n_roads` was put in the numeric features without checking its values by year. It is constant in the training part of all three cross-validation folds (2019–2022) and only varies once 2023 is included.
 - **Before:** `"n_roads": "roads described for the accident"` listed in `NUM`.
 - **After:** TODO, not fixed yet. Check how the variable is recorded each year, or remove it.
+- **Update 2026-12-09:** in the repository notebook `n_roads` is removed from `NUM` and listed in `DROPPED`; the observation cell now says 39 features, 9 numeric. Effect on the scores not measured.
 
 ## Case 6: missing values leak the target
 
@@ -78,6 +80,7 @@ X_train, X_val, X_test = to_categorical(X_train), to_categorical(X_val), to_cate
 - **Flaw:** missing codes were kept as their own category ("missingness may carry information") without checking what it carries. In training years the 659 riders with no recorded sex are 100 % unhurt; missing trip purpose (87 %) and age (85 %) are close. From 2021, drivers who fled are added to the base with missing information (ONISR codebook). Missing age is also imputed, but sex and trip purpose expose the category directly.
 - **Before:** `X[list(CAT)] = X[list(CAT)].astype(object).fillna("missing").astype(str)`
 - **After:** TODO, not fixed yet. Decide whether to remove these records or the missing indicator, then compare the "unhurt" scores.
+- **Update 2026-12-09:** in the repository notebook the records with no recorded sex are removed (`df = df[df["sexe"].notna()]`, also applied to the map data). The notebook output reads 126,753 riders, train 93,410, validation 16,843. Not yet decided: after this filter 141 training riders still have no trip purpose (27.0 % unhurt) and 191 have no age (32.5 % unhurt), against 8.6 % unhurt overall (computed by Claude from the CSV, training years). The scores before and after the filter were not compared by the AI.
 
 ## Case 7: observation text attributed a share to the wrong group
 
@@ -95,6 +98,54 @@ X_train, X_val, X_test = to_categorical(X_train), to_categorical(X_val), to_cate
 - **Before:** `if not GEOJSON.exists():` with no folder creation.
 - **After:** `GEOJSON.parent.mkdir(parents=True, exist_ok=True)` added before it, tested in an empty folder with the download simulated.
 
-## Case 9 and more: TODO
+## Case 9: a sentence of the map analysis does not match the data
+
+- **AI generated?** Yes, notebook observation text. TODO: confirm author and tool for this cell.
+- **Caught by:** a member asked Claude to verify the first item of "What the maps show"; Claude recomputed it from the CSV (training years) on 2026-12-09. TODO: member who verified it.
+- **Flaw:** two riders out of three do not crash inside a built-up area: it is 64,992 of 94,069, that is 69.1 %. The list of cities is only partly supported by department counts (inside built-up areas: Paris 20.0 %, Bouches-du-Rhône 5.8 %, Rhône 4.0 %, Alpes-Maritimes 3.1 %, Pyrénées-Atlantiques 2.9 %, Gironde 2.6 %, Haute-Garonne 1.4 %); communes were not checked. The other figures of the item (53.0 % and 25.5 % severe, 7.4 % and 1.8 % killed, ratio 4.0) are correct for the unfiltered training years.
+- **Before:** "Two riders out of three crash inside a built-up area, mostly around Paris, Lyon, Marseille, Toulouse, Bordeaux and Nice."
+- **After:** TODO, not fixed yet. The map cell now drops the riders with no sex (case 6), so the figures of this text move: 68.9 % inside, 25.8 % severe and 1.9 % killed inside, Paris 6.5 % (Claude, from the CSV); the text still shows 25.5 %, 1.8 % and 6.4 %.
+
+## Case 10: standardisation described as robust to outliers
+
+- **AI generated?** Yes, text of the preprocessing table. TODO: author and tool.
+- **Caught by:** Claude, while checking extreme values at a member's request on 2026-12-09. TODO: member who verified it.
+- **Flaw:** `StandardScaler` uses the mean and the standard deviation, so it is sensitive to outliers; only the median imputation is robust.
+- **Before:** `| Numeric | median imputation, standardisation | robust to outliers; needed by logistic regression and SVM |`
+- **After:** `| Numeric | median imputation, standardisation | median ignores outliers; needed by logistic regression and SVM |`
+
+## Case 11: extreme values of `n_vehicles` not handled
+
+- **AI generated?** Yes, preprocessing of the notebook. TODO: author and tool.
+- **Caught by:** Claude, same check as case 10, on 2026-12-09. TODO: member who verified it.
+- **Flaw:** `n_vehicles` is standardised without any treatment of rare large values. In the training years the maximum is 11 (2 riders), about 16 standard deviations above the mean (1.81, standard deviation 0.56); 193 riders have 5 vehicles or more. Linear models and the SVM are the most exposed. The domain rules for `vma` (5 to 130) and `nbv` (1 to 12) were checked and are correct; the upper bound of `nbv` removes nothing, because 12 is the observed maximum.
+- **Before:** no rule on `n_vehicles`.
+- **After** (cell that builds `df`): `df["n_vehicles"] = df["n_vehicles"].clip(upper=5)      # 5 = "5 or more vehicles"`. Effect on the scores not measured on its own.
+
+## Case 12: the leakage fix did not reach the whole notebook
+
+- **AI generated?** Yes. Claude, the fix of case 6 and the texts that depend on it.
+- **Caught by:** Claude, comparing the working copy of 2026-12-09 with the previous version. TODO: member who verified it.
+- **Flaw:** (a) the map data was loaded without the filter, so part 0 used 94,069 riders and the rest 93,410; (b) several observation texts kept the old numbers (for example 23,798 of 94,069 riders with no other vehicle); (c) the ROC observation still referred to a leakage warning of section 2.3 that had been removed.
+- **Before:** `geo = geo[geo["split"] == "train"].copy()` with no filter on `sexe`; "(23,798 of 94,069)"; "partly because of the leakage noted in section 2.3".
+- **After** (repository notebook): the same filter on `sexe` is applied to the map data; the texts now read 23 464 of 93 410, 9.7 % killed at night without light, 1.9 % and 23.9 % inside built-up areas, 11.5 % and 8.2 % killed, 3.8 % of drivers killed; the reference to section 2.3 is removed. The text of "What the maps show" is still to update (case 9).
+
+## Case 13: random forest presented as the model to explain the factors
+
+- **AI generated?** Yes. Claude, chat answer of 2026-12-09 (PROMPT_LOG entry 10).
+- **Caught by:** a member's question (PROMPT_LOG entry 11). TODO: member who verified it.
+- **Flaw:** to break the tie between the random forest and the linear SVM, the answer discussed the forest for its interactions and its importances, which suggested it was the better model for identifying factors. It is the least readable of the four models, and it overfits (0.63 on training, 0.51 in cross-validation and validation), so its importances are less reliable.
+- **Before:** the forest is described by "it captures interactions" in the tie-break section.
+- **After:** the corrected answer says that the decision tree and the linear models are more readable, that permutation importance works with any model, and that on a tie the linear SVM should win, with logistic regression as a check. Not applied in the code (case 4).
+
+## Case 14: the AI explored the 2025 test labels
+
+- **AI generated?** Yes. Claude, analyses of 2026-12-09.
+- **Caught by:** Claude, reading `RULES.md` when asked to update these logs; the file had not been read before those analyses. TODO: member who verified it.
+- **Flaw:** to answer lookups and checks, Claude loaded the whole CSV, 2025 rows included, and computed statistics with the outcome of validation and test riders: the share of unhurt riders among those with missing sex, trip purpose or age in 2024 and 2025 (and 12.8 % and 12.6 % of all unhurt riders concerned, quoted to the team as an argument), the riders with `nbv = 12` or `n_vehicles = 11` over all years, and `n_roads` by year and severity. Sections 2 and 3 of the rules ask to leave the 2025 set unloaded until the model is chosen, and to explore on training years only.
+- **Effect:** no 2025 row is used in the notebook. Each decision (sex filter, cap on `n_vehicles`, removal of `n_roads`) is also supported by training-year figures, which are the ones quoted in cases 6, 9, 11 and 12. The test figures were shown to the team and should be treated as seen.
+- **After:** TODO, for the team: decide whether this affects the final evaluation on 2025. From now on the AI should work on training years, plus 2024 for the check.
+
+## Case 15 and more: TODO
 
 Each member should have at least one case of their own. Note it when it happens: prompt, wrong output, how it was detected, fixed version.
