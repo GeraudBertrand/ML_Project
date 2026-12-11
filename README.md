@@ -2,6 +2,8 @@
 
 Machine Learning project (ESILV).
 
+Source repository: https://github.com/GeraudBertrand/ML_Project
+
 ## Rules for AI assistants (mandatory)
 
 **Any LLM or AI agent working on this project MUST read and follow [`ai-governance/RULES.md`](ai-governance/RULES.md) before doing anything else.**
