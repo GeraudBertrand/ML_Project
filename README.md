@@ -54,18 +54,17 @@ The first run needs an internet connection: the maps download the department out
 | Model | Macro-F1 | Balanced accuracy | ROC-AUC (OvR) | Recall hospitalised | Recall killed |
 |---|---|---|---|---|---|
 | Dummy | 0.179 | 0.250 | 0.500 | 0.000 | 0.000 |
-| Logistic regression | 0.461 | 0.581 | 0.796 | 0.392 | 0.680 |
-| Decision tree | 0.426 | 0.551 | 0.758 | 0.337 | 0.658 |
-| Random forest | 0.512 | 0.580 | 0.814 | 0.511 | 0.534 |
-| Linear SVM | 0.514 | 0.541 | 0.809 | 0.492 | 0.372 |
+| Logistic regression | 0.460 | 0.580 | 0.796 | 0.393 | 0.675 |
+| Decision tree | 0.426 | 0.551 | 0.759 | 0.337 | 0.658 |
+| Random forest | 0.514 | 0.580 | 0.814 | 0.517 | 0.524 |
+| Linear SVM | 0.513 | 0.539 | 0.809 | 0.494 | 0.366 |
 
-Scores are the saved outputs of the notebook (riders with no recorded sex removed, `n_roads` dropped). The model-selection cell was changed afterwards (tie rule) and the notebook has not been re-run since. These results are provisional, see the known issues below.
+Scores come from a full run of the notebook on 2026-12-10, after the missing trip purpose was imputed (most frequent value, inside the pipeline). Riders with no recorded sex are removed and `n_roads` is dropped. The outputs saved in `notebooks/Motorcyclist_Severity.ipynb` are those of that run, but the text of the observation cells was not rewritten and may quote older figures.
 
 ## Known issues (not fixed yet)
 
-- **Possible leakage in missing values:** after removing the riders with no recorded sex, missing trip purpose (141 training riders, 27.0 % unhurt) and missing age (191 riders, 32.5 % unhurt) still point to "unhurt" more than the 8.6 % overall. Not decided yet. See case 6 of the audit.
-- **The notebook must be re-run:** the tie rule of the model selection (case 4) is now in the code, but the saved outputs and the observations of section 5.5 come from the previous selection.
-- **The random forest overfits:** macro-F1 0.626 on train against 0.509 in cross-validation and 0.512 on validation.
+- **Missing values:** a missing trip purpose (141 training riders, 27.0 % unhurt) is now replaced by the most frequent value, and a missing age (191 riders, 32.5 % unhurt) by the median, inside the pipeline with no missing indicator. The other nominal codes still keep "missing" as a category and were not checked. See case 6 of the audit.
+- **The random forest overfits:** macro-F1 0.626 on train against 0.510 in cross-validation and 0.514 on validation.
 - The observations of the map section ("What the maps show") still contain figures computed before the filter on sex (case 9).
 
 ## Data source

@@ -1,0 +1,11 @@
+,features,macro F1,balanced accuracy,recall hospitalised,recall killed
+all variables,39.0,0.5135,0.5394,0.4943,0.3662
+only material,6.0,0.2662,0.2849,0.5567,0.02
+only place_conditions,19.0,0.3571,0.3575,0.5062,0.083
+only crash,9.0,0.4578,0.5051,0.2752,0.4106
+only rider,5.0,0.2967,0.3,0.4126,0.0229
+without material,33.0,0.5124,0.5372,0.4774,0.3648
+without place_conditions,20.0,0.4833,0.5237,0.4133,0.4092
+without crash,30.0,0.3774,0.3753,0.5262,0.1288
+without rider,34.0,0.509,0.5326,0.4887,0.3433
+material + place_conditions,25.0,0.3649,0.3658,0.5202,0.1159

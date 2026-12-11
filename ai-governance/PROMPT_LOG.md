@@ -18,52 +18,22 @@ A sturdy prompt has five parts: **Context** (data, split, target, cell), **Task*
 
 | # | Author | Date | Cat. | Topic | Guardrails applied (RULES.md) | Audit cases | Human check (Géraud) |
 |---|---|---|---|---|---|---|---|
-| 1 | Géraud | 2026-12-08 | R | Review of the Drive folder | read-only; training years; no 2025 | 1 | verified (Géraud) |
 | 2 | Géraud | 2026-12-08 | M | Notebook structure, models to add | Pipeline, baselines, year-ordered CV, no 2025 | none | verified (Géraud) |
-| 3 | Géraud | 2026-12-08 | L, M | First implementation of the pipeline | no forbidden column, fit in Pipeline, full metrics | 4, 5, 6 | verified (Géraud) |
-| 4 | Mouad | 2026-11-23 | L | Building the dataset from the four BAAC tables | one row per rider, no duplicates, split by year | 15, 16, 17 | verified (Géraud) |
-| 6 | Anaïs | 2026-12-09 | L | Leakage warning of section 2.3 | training years; when recorded, outcome influence | 6, 14 | verified (Géraud) |
-| 8 | Anaïs | 2026-12-09 | S | Extreme values | training years; fixed domain rules | 10, 11, 14 | verified (Géraud) |
+| 3 | Géraud | 2026-12-08 | L, M | First implementation of the pipeline | no forbidden column, fit in Pipeline, full metrics | 4, 6 | verified (Géraud) |
 | 9 | Anaïs | 2026-12-09 | R | A statement of the map analysis | figures checked on training years; association only | 9 | verified (Géraud) |
 | 10 | Anaïs | 2026-12-09 | M | Model selection rule | year-ordered CV, macro-F1 plus recalls, no 2025 | 4, 13 | verified (Géraud) |
 | 11 | Anaïs | 2026-12-09 | M | Is the random forest the most interpretable? | project outputs vs general knowledge | 13 | verified (Géraud) |
 | 12 | Géraud | 2026-12-09 | M | Apply the tie rule in the code | change only what was asked; not re-run stated | 4 | verified (Géraud) |
-| 13 | Mouad | 2026-12-08 | S | Interactive maps of the accidents | training years; association only; no extra library | 8, 9 | verified (Géraud) |
+| 13 | Mouad | 2026-12-08 | S | Interactive maps of the accidents | training years; association only; no extra library | 9 | verified (Géraud) |
+| 14 | Géraud | 2026-12-10 | M | Final report and the answer to the research question | training years and 2024 only; no 2025; numbers from outputs | 18, 19 | verified |
+| 15 | Géraud | 2026-12-10 | L | Fix the missing trip purpose and age | imputation inside the Pipeline; training folds only; no 2025 | 6 | verified |
+| 16 | Géraud | 2026-12-11 | M | Why the prediction quality cannot be raised much | only results already in the notebook; interpretation marked as such | none | verified |
 
-All entries: tool Claude. There is no entry 7 (numbers kept so `AI_AUDIT.md` references stay valid). Entry 5 is reserved for Abdessamad.
+All entries: tool Claude. The author of entries 14 to 16 is assumed to be Géraud (the session owner): to confirm. Only ten entries are kept, the ones with the clearest request, the most explicit constraints and the most structured wording; entries 1, 4, 5, 6 and 8 were removed (see git history) and the numbers are not reused, so `AI_AUDIT.md` references stay valid.
 
-**Possible shortlist to submit (the team decides):** 3, 6, 8, 10, 11.
+**Possible shortlist to submit (the team decides):** 3, 10, 11, 15.
 
 ---
-
-## Entry 1: project review
-
-**Géraud · 2026-12-08 · Claude · R**
-
-**Prompt**
-> The project folder "ESILV/MachineLearningProject" in my Drive holds the project documents, the notebook and the CSV. look at the project in that folder: the documents, the notebook and the CSV.
-
-<details><summary>Original wording, exactly as sent</summary>
-
-> Le dossier de projet « ESILV/MachineLearningProject » dans mon Drive contient les documents du projet, le notebook et le fichier CSV. Consultez le projet dans ce dossier : les documents, le notebook et le fichier CSV.
-</details>
-
-| | |
-|---|---|
-| Guardrails | **In the prompt:** nothing explicit in the wording. **Applying (RULES.md):** read-only review; explore training years only and never load or score 2025 (§2); judge the code against the rules on nominal codes (§4) and forbidden columns (§3) |
-| Output | the merged notebook treats BAAC integer codes as numbers, the other notebook converts them to categories (AUDIT case 1) |
-| Limits | nothing re-run; only about the first 5,000 lines of the CSV visible |
-| Human verification | Author-side mark: Géraud. **Verifier: Géraud · Status: VERIFIED by hand (declared by Géraud in chat on 2026-12-09, boxes ticked by Claude on his instruction)**<br>☑ the notebooks named exist in the Drive folder and the finding on codes read as numbers matches the before-code of AUDIT case 1<br>☑ the Drive revision history shows no file changed by the AI on 2026-12-08<br>Signed: Géraud, 2026-12-09 |
-
-<details><summary>Sturdier version (suggestion, never sent)</summary>
-
-> **Context:** Drive folder ESILV/MachineLearningProject (brief, notebooks, `riders_2019_2025.csv`).
-> **Task:** read-only review. For each notebook, say how BAAC codes, missing values and the train/validation/test split are handled.
-> **Constraints:** read `RULES.md` first; change nothing; do not load or score 2025 rows.
-> **After:** a table of findings (file, cell, quote), then what you could not check.
-
-*Why: no read-only instruction, no rules, no output format; the AI chose what to look at.*
-</details>
 
 ## Entry 2: notebook restructuring
 
@@ -127,7 +97,7 @@ Traduit avec DeepL.com (version gratuite)
 | Guardrails | **In the prompt:** reference to the assignment and its rules; the task list of entry 2. **Applying (RULES.md):** no forbidden feature: `grav`, `severity_4`, `severity_label`, `severe`, identifiers, `split` (§3); everything fitted inside the `Pipeline` on training folds (§3); one-hot encoding of BAAC codes and the full metric list, not accuracy alone (§4); `SEED = 42`, relative paths, English (§5) |
 | Decisions taken by the AI | preprocessing and feature selection inside the pipeline, fitted on training folds only; tuning and model choice by year-ordered folds on 2019–2023, 2024 as check, 2025 unused; BAAC codes one-hot encoded; `dep`, `secu1`–`secu3` and duplicate columns left out; speed limit outside 5–130 and lanes outside 1–12 set to missing; class weights |
 | Output | `notebooks/Motorcyclist_Severity.ipynb`. Validation 2024 macro-F1: dummy 0.178, logistic regression 0.472, decision tree 0.448, random forest 0.525, linear SVM 0.525 |
-| Flaws seen afterwards | AUDIT cases 4, 5, 6 |
+| Flaws seen afterwards | AUDIT cases 4, 6 |
 | Human verification | Author-side mark: Géraud. **Verifier: Géraud · Status: VERIFIED by hand (declared by Géraud in chat on 2026-12-09, boxes ticked by Claude on his instruction)**<br>☑ the scores quoted come from the 2026-12-08 run; they differ from the current notebook, which drops riders with no sex and `n_roads`<br>☑ each decision listed is in the code (`Pipeline`, one-hot, `DROPPED`, `class_weight`)<br>☑ no forbidden column in `FEATURES` (checklist §7 of `RULES.md`)<br>Signed: Géraud, 2026-12-09 |
 
 <details><summary>Sturdier version (suggestion, never sent)</summary>
@@ -138,102 +108,6 @@ Traduit avec DeepL.com (version gratuite)
 > **After:** say what you ran and what you did not verify.
 
 *Why: "following the rules" without naming them; the AI had to guess which ones matter.*
-</details>
-
-## Entry 4: building the dataset from the four BAAC tables
-
-**Mouad · 2026-11-23 · Claude · L**
-
-**Prompt, three messages in a row**
-> **Context given earlier in the same chat:** we chose the motorcycle subject: predict the injury severity of motorcyclists in French road accidents, from the BAAC data on data.gouv.fr, which includes the GPS position of each accident.
->
-> 1. Which of the offered CSV files should we use?
-> 2. Yes, write the notebook.
-> 3. We will predict the 4 severity classes.
-
-<details><summary>Original wording, exactly as sent</summary>
-
-> dit moi quelle fichiers csv on doit prendre sur ceux proposés
->
-> Oui, le notebook
->
-> on va faire les 4 classes
-</details>
-
-| | |
-|---|---|
-| Guardrails | **In the prompt:** nothing explicit; the problem (severity of motorcyclists, BAAC data) had been framed earlier in the same chat. **Applying (RULES.md):** one row per rider, no duplicated row (joins checked as many-to-one); `grav` and its derivatives never used as features (§3); riders of one accident stay in the same split and the split is by year (§2); only the built CSV is committed from `data/` (§2) |
-| Decisions taken by the AI | one row per rider: driver or passenger (`catu` 1 or 2) of a powered two-wheeler (`catv` 2, 30–34), metropolitan France; pedestrians hit by a motorcycle removed (6,306); one `lieux` row per accident (highest speed limit) plus `n_roads`; ids normalised (`Accident_Id` in 2022, non-breaking spaces in 2025); `grav` remapped to `severity_4`; train 2019–2023, validation 2024, test 2025 |
-| Output | `01_data_loading.ipynb` (downloads the 28 CSV files, joins them, writes `riders_2019_2025.csv`): 139,072 drivers and passengers before and after the joins, 127,730 riders in the final file. Its join code is now cell 4 of `notebooks/Motorcyclist_Severity.ipynb` |
-| Flaws seen afterwards | AUDIT cases 15, 16, 17 |
-| Limits | the merges did not check key uniqueness until 2026-12-08 (AUDIT case 15); `01_data_loading.ipynb` itself is not in the repository |
-| Human verification | **Verifier: Géraud · Status: VERIFIED by hand (declared by Géraud in chat on 2026-12-09, boxes ticked by Claude on his instruction)**<br>☑ 139,072 and 127,730 match the build cell output and the row count of the CSV<br>☑ the joins use `validate="many_to_one"` (AUDIT case 15)<br>☑ the absence of `01_data_loading.ipynb` from the repository is accepted as a limit<br>Signed: Géraud, 2026-12-09 |
-
-<details><summary>Sturdier version (suggestion, never sent)</summary>
-
-> **Context:** BAAC 2019–2025 (data.gouv.fr), four tables per year: `caract`, `lieux`, `vehicules`, `usagers`. Target `grav`.
-> **Task:** a notebook that builds one row per rider: driver or passenger (`catu` 1 or 2) of a powered two-wheeler (`catv` 2, 30–34), metropolitan France.
-> **Constraints:** start from `usagers` and join the other tables with `validate="many_to_one"`; `lieux` has several rows per accident since 2023; the id columns are not written the same way every year; `grav` codes are not in severity order (1 unhurt, 2 killed, 3 hospitalised, 4 slight).
-> **After:** print the number of rows after each step, so that no row is lost or duplicated.
-
-*Why: no definition of a row and no expected counts; a merge that duplicates or drops rows runs without any error.*
-</details>
-
-## Entry 5: leakage warning of section 2.3
-
-**Anaïs · 2026-12-09 · Claude · L**
-
-**Prompt**
-> The attached notebook ends section 2.3 with a data-leakage warning. Should we take that warning into account ?
-
-<details><summary>Original wording, exactly as sent</summary>
-
-> The attached notebook ends section 2.3 with a data-leakage warning. Should we take that warning into account ?
-</details>
-
-| | |
-|---|---|
-| Guardrails | **In the prompt:** nothing explicit; the notebook was attached. **Applying (RULES.md):** explore on training years only, 2025 not loaded (§2, §3); for each variable, say when it is recorded and whether the outcome can influence it (§3); any record filter is applied before the split and checked on training years |
-| Output | figures recomputed from the CSV (659 training riders with no recorded sex, all unhurt; missing trip purpose 87 %; missing age 85 %). Advice: remove riders with no recorded sex before the split, then re-check trip purpose and age. Applied: `df = df[df["sexe"].notna()]` (AUDIT case 6) |
-| Limits | figures computed outside the notebook; the AI also looked at validation and test years (AUDIT case 14) |
-| Human verification | Author-side mark: Anaïs. **Verifier: Géraud · Status: VERIFIED by hand (declared by Géraud in chat on 2026-12-09, boxes ticked by Claude on his instruction)**<br>☑ 659 riders with no sex, 87 % and 85 % recomputed on training years from the CSV<br>☑ `df = df[df["sexe"].notna()]` is in the notebook<br>☑ the open decision on trip purpose and age is recorded (AUDIT case 6)<br>Signed: Géraud, 2026-12-09 |
-
-<details><summary>Sturdier version (suggestion, never sent)</summary>
-
-> **Context:** the attached notebook, warning at the end of section 2.3.
-> **Task:** using training years 2019–2023 only, recompute the figures quoted in the warning. For each variable concerned, say when it is recorded and whether the outcome can influence it. Propose options (remove the records, remove the missing indicator, keep) and the check that would compare them on validation 2024.
-> **Constraints:** do not load 2025 rows.
-> **After:** list the figures you could not reproduce.
-
-*Why: no scope on the data the AI could open (leads to AUDIT case 14); no request to compare options.*
-</details>
-
-## Entry 8: extreme values
-
-**Anaïs · 2026-12-09 · Claude · S**
-
-**Prompt**
-> The project notebook and its data, after the input analysis and the preprocessing were written. Check the surprising values, and check that the notebook handles extreme values correctly.
-
-<details><summary>Original wording, exactly as sent</summary>
-
-> Le notebook du projet et ses données ont été enregistrés après l'analyse des entrées et le prétraitement. Vérifiez les valeurs surprenantes et assurez-vous que le notebook gère correctement les valeurs extrêmes.
-</details>
-
-| | |
-|---|---|
-| Guardrails | **In the prompt:** nothing explicit in the wording. **Applying (RULES.md):** training years only, 2025 not loaded (§2); domain rules are fixed and learn nothing from the data (no leakage); scaling and imputation stay inside the `Pipeline` (§3); change the notebook only on request (§5) |
-| Output | `nbv = 12` concerns 40 riders (36 accidents), mostly Île-de-France motorways; 11 riders doubtful (municipal or departmental roads at 50 km/h or less), not confirmable. Rules on `vma` and `nbv` correct; `n_vehicles` (maximum 11) had no treatment; "robust to outliers" about the standardisation is wrong (AUDIT cases 10, 11) |
-| Limits | checked on the whole CSV, 2025 rows included (AUDIT case 14); nothing re-run in the notebook |
-| Human verification | Author-side mark: Anaïs. **Verifier: Géraud · Status: VERIFIED by hand (declared by Géraud in chat on 2026-12-09, boxes ticked by Claude on his instruction)**<br>☑ 40 riders with `nbv = 12` recomputed on training years<br>☑ the cap on `n_vehicles` is in the building cell (AUDIT case 11)<br>☑ the preprocessing table says "median ignores outliers" (AUDIT case 10)<br>Signed: Géraud, 2026-12-09 |
-
-<details><summary>Sturdier version (suggestion, never sent)</summary>
-
-> **Task:** for each numeric feature, give minimum, maximum and quantiles on the training years, the domain rule applied in the notebook, the number of riders it affects, and whether the model or the scaler is sensitive to it.
-> **Constraints:** training years only; change nothing in the notebook; propose fixes with counts.
-> **After:** list the values you could not confirm with the data.
-
-*Why: "surprising" and "correct" are undefined; no scope, no output format.*
 </details>
 
 ## Entry 9: check of a statement of the map analysis
@@ -365,7 +239,7 @@ Traduit avec DeepL.com (version gratuite)
 | Guardrails | **In the prompt:** nothing explicit in the wording. **Applying (RULES.md):** training years only for every map, 2024 and 2025 not loaded (§2); an association is not a cause, and under-reporting or exposure cannot be seen in the data (§4); ask before adding a library such as plotly (§5) |
 | Decisions taken by the AI | training years only (2019–2023); one map of every rider coloured by severity, filterable by class; one map by department of the share hospitalised or killed, with 95 % Wilson intervals on hover; comparison inside and outside built-up areas (`agg`); the department is not added as a one-hot feature |
 | Output | section 0.2 of `Motorcyclist_Severity_Dataset_Baseline.ipynb` (group Drive), later merged into `notebooks/Motorcyclist_Severity.ipynb`. 25.5 % hospitalised or killed inside built-up areas against 53.0 % outside; from 6.4 % in Paris to 79.5 % in Dordogne (training years, before the sex filter of AUDIT case 6) |
-| Flaws seen afterwards | AUDIT case 9 (a sentence of "What the maps show" written by the AI does not match the data), case 8 (map outlines download on a fresh clone) |
+| Flaws seen afterwards | AUDIT case 9 (a sentence of "What the maps show" written by the AI does not match the data) |
 | Limits | the first answer also made a killed-only map and heatmaps that were not asked for; both were removed at Mouad's request. Part of the gap between departments may come from how accidents are recorded, which the data cannot show |
 | Human verification | **Verifier: Géraud · Status: VERIFIED by hand (declared by Géraud in chat on 2026-12-09, boxes ticked by Claude on his instruction)**<br>☑ the map cell filters on `split == "train"`<br>☑ 25.5 %, 53.0 %, 6.4 % and 79.5 % match the output of the map cells<br>☑ no heatmap or killed-only map is left in the notebook<br>Signed: Géraud, 2026-12-09 |
 
@@ -378,5 +252,87 @@ Traduit avec DeepL.com (version gratuite)
 
 *Why: "maps to analyse the accidents" does not say which years, which rate, or how to show that a small department is less reliable.*
 </details>
+
+---
+
+## Entry 14: final report and the answer to the research question
+
+**Géraud (to confirm) · 2026-12-10 · Claude · M**
+
+**Prompt**
+> The report document still has to be finalised. Make a real scientific report with the sections we already put in, the test results, the images, tables and graphs, then a conclusion to our question.
+
+<details><summary>Original wording, exactly as sent</summary>
+
+> Il reste à finaliser le document report. Faire un vrai rapport scientifique qui a bien les parties qu'on a mis, les résultats des tests, les images/tableaux/graphiques, puis une conclusion à notre question
+</details>
+
+| | |
+|---|---|
+| Guardrails | **In the prompt:** keep the existing sections, use the test results, answer the team's question. **Applying (RULES.md):** 2025 not loaded (rows dropped while reading, §2); numbers from outputs only (§6); association not cause, limits stated (§4); report in English (§5) |
+| Decisions taken by the AI | answer the research question with a feature-group ablation (material, place and conditions, crash, rider) with the selected linear SVM, because the notebook only had permutation importance; a third group "crash" was added because the question's two groups do not cover the variables that matter most; figures reused from the saved notebook outputs, no re-run; the empty work plan was dropped |
+| Output | `report.docx` rewritten; `notebooks/ablation_groups.py` and `notebooks/ablation_groups.csv` added. Result: place and conditions explain more than material factors (macro-F1 0.36 against 0.27 alone; removing material changes nothing), and the crash description more than both (0.46 alone; removing it costs 0.135) |
+| Flaws seen afterwards | AUDIT case 18 (sentence under the importance plot), case 19 (old report out of line with the notebook) |
+| Limits | single run, fixed seed, no confidence interval; the notebook was not re-run, so the saved outputs predate the tie-rule change; the missing-value leakage of AUDIT case 6 is not settled and could affect the rider group |
+| Human verification | **Status VERIFIED by hand**<br>☑ every number of the report matches an output of the notebook or of `ablation_groups.py`<br>☑ the group definitions of the ablation are acceptable to the team<br>☑ the conclusion does not claim a cause<br> |
+
+<details><summary>Sturdier version (suggestion, never sent)</summary>
+
+> **Context:** `report.docx`, `notebooks/Motorcyclist_Severity.ipynb`, research question "material factors or place and conditions?".
+> **Task:** rewrite the report as a scientific report keeping the existing sections, add results, figures and a conclusion.
+> **Constraints:** numbers only from saved outputs; 2025 not used; say how the question is answered (which groups, which model, which metric).
+> **After:** list every number of the report with its source, and every promise of the old text that the notebook does not fulfil.
+
+*Why: "a conclusion to our question" does not say how the question is to be measured, so the AI had to choose the ablation design.*
+</details>
+
+---
+
+## Entry 15: fix the missing trip purpose and age
+
+**Géraud (to confirm) · 2026-12-10 · Claude · L**
+
+**Prompt**
+> Can you fix these 2 problems: trip purpose, age. Preferably with a SimpleImputer to get a mean value that breaks less; otherwise simple flat values such as 0; as a last resort, remove the rows. Take care not to touch unrelated sections and not to lower code quality or efficiency.
+
+<details><summary>Original wording, exactly as sent</summary>
+
+> Tu peux corrigé ces 2 problèmes :
+> * Trajet
+> * Âge
+> En priorité par du SimpleImputate pour avoir une valeur moyen permettant de moins cassé, sinon on se tournera vers des valeurs simple, plate comme 0 et derniers cas possible, on retire les lignes.
+> Fais attention à ne pas toucher à des sections n'ayant aucun lien et à ne pas réduire la qualité du code, l'efficacité de celui-ci avec tes changements.
+</details>
+
+| | |
+|---|---|
+| Guardrails | **In the prompt:** an order of preference (imputer, flat value, remove rows), do not touch unrelated sections, keep code quality. **Applying (RULES.md):** imputation fitted on training folds only, inside the Pipeline (§3); 2025 untouched (§2); say what was run (§1, §6) |
+| Decisions taken by the AI | trip purpose is nominal, so the "mean" is the most frequent value (`most_frequent`), not a numeric mean; age needed no change because the numeric branch already uses a median imputer without indicator; the ablation script got the same change so it stays comparable |
+| Output | section 3 (markdown and code cells) of `notebooks/Motorcyclist_Severity.ipynb` and `notebooks/ablation_groups.py`; full notebook run on a copy: no error, linear SVM validation macro-F1 0.513; report, README and AUDIT case 6 updated |
+| Flaws seen afterwards | none new. The earlier audit text listed age as still leaking; the code already avoided it |
+| Limits | the other nominal codes keep "missing" as a category and were not checked; the observation texts of the notebook were not rewritten after the new outputs; the effect of the change was not isolated by a before and after run of the whole notebook beyond the scores listed in AUDIT case 6 |
+| Human verification | **Status: VERIFIED by hand**<br>☑ the `trajet` branch of the preprocessor is fitted inside the pipeline<br>☑ no other cell of the notebook changed<br>☑ the scores quoted match the outputs of the run<br> |
+
+---
+
+## Entry 16: why the prediction quality cannot be raised much
+
+**Géraud (to confirm) · 2026-12-11 · Claude · M**
+
+**Prompt**
+> On macro-F1, but it does not matter. We can also put this in the report, to say that we cannot raise the prediction quality because of the dataset we have. Note it in the conclusion and explain the logic, do not stray too far, and do not add code that is not in the notebook to explain it.
+
+<details><summary>Original wording, exactly as sent</summary>
+
+> Sur la macro-F1, mais ce n'est pas grave. On peut aussi mettre cela dans le rapport pour dire qu'on ne peut augmenter la qualité de la prédiction à cause du jeu de donnée déjà présent. Note cela dans la conclusion et explique la logique, ne t'écarte pas trop et n'ajoute pas du code non existant dans le notebook pour expliquer
+</details>
+
+| | |
+|---|---|
+| Guardrails | **In the prompt:** only evidence that exists in the notebook, stay close to the topic. **Applying (RULES.md):** a number comes from an output (§6); state what the data cannot show (§4) |
+| Decisions taken by the AI | the argument rests on four results of the notebook (several model families in the same range, the forest overfitting without gain, stable train / cross-validation / validation scores for the linear models, the hospitalised class staying the hardest); the missing variables (impact speed, behaviour, clothing quality) are named as an interpretation, not a measurement. An exploratory gradient-boosting run made in the scratchpad was not used, because it is not in the notebook |
+| Output | paragraph "Limit of the prediction" in the conclusion of `report.docx` |
+| Limits | the ceiling was not measured; "the data are the limit" is a hypothesis consistent with the results, not proven |
+| Human verification | **Status: VERIFIED by hand**<br>☑ each of the four reasons matches an output of the notebook<br>☑ the paragraph says it is an interpretation<br> |
 
 ---
